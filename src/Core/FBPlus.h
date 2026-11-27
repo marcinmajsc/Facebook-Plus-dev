@@ -1,7 +1,3 @@
-// Shared declarations for the tweak: preference and notification keys, the
-// FBPLog macro, accessibility identifiers, view tags, and the FBP_ONCE
-// deferred-install helper.
-
 #import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>
 #import "FBPTrace.h"
@@ -10,9 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 #pragma mark - Logging
 
-// Every FBPLog line is recorded to the exportable diagnostic log (FBPTrace), in
-// release as well as debug, so a bug report can carry it; debug builds also
-// print to the console.
+// Recorded to the exportable log in release as well as debug; DEBUG also prints.
 #ifdef DEBUG
 #define FBPLog(fmt, ...)                                                       \
     do {                                                                       \
@@ -25,31 +19,26 @@ NS_ASSUME_NONNULL_BEGIN
 
 #pragma mark - Deferred hook installation
 
-/// Guards a hook group so it installs exactly once.
-///
-/// Facebook's main binary links only FBSharedFramework at launch;
-/// FBFeedAttachmentsFramework, FBSharedDynamicFramework, FBCameraFramework and
-/// FBRarelyUsedFramework are dlopen'd later, the first time the user visits
-/// something that needs them. A %ctor therefore runs long before most of the
-/// app's classes exist, and any group gated on `objc_getClass` for those
-/// frameworks silently never installs.
-///
-/// The installers are re-run on every dyld image load (see FBPEntry.xm), so
-/// each group needs its own latch:
-///
-///     if (objc_getClass("CKComponentActionControlForwarder")) {
-///         FBP_ONCE(gConfirmInstalled) { %init(FBPConfirm); }
-///     }
+/// Installs a hook group once. FBPEntry re-runs the installers per dyld image,
+/// because Facebook dlopens most of its frameworks long after %ctor.
 #define FBP_ONCE(name) static BOOL name = NO; if (!name && (name = YES))
+
+/// Every report inside an FBPInit* uses this, not FBPLog: the installers re-run
+/// per image, failure branches included.
+#define FBPLogOnce(fmt, ...)                                                   \
+    do {                                                                       \
+        static BOOL _fbp_logged_once = NO;                                     \
+        if (!_fbp_logged_once) {                                               \
+            _fbp_logged_once = YES;                                            \
+            FBPLog(fmt, ##__VA_ARGS__);                                        \
+        }                                                                      \
+    } while (0)
 
 #pragma mark - Notifications
 
-/// Posted whenever any preference changes, so live views can re-read state
-/// without an app relaunch.
 extern NSNotificationName const FBPSettingsDidChangeNotification;
 
-/// Posted as Facebook slides its tab bar in or out. userInfo carries
-/// @c FBPTabBarFractionKey as an NSNumber<double>, 0 = fully visible.
+/// userInfo carries @c FBPTabBarFractionKey, an NSNumber<double>, 0 = visible.
 extern NSNotificationName const FBPTabBarVisibilityDidChangeNotification;
 extern NSString *const FBPTabBarFractionKey;
 
@@ -59,14 +48,16 @@ extern NSString *const FBPTabBarFractionKey;
 extern NSString *const FBPKeyNoAds;             // Remove sponsored units
 extern NSString *const FBPKeyNoRecs;            // Remove ENGAGEMENT recommendations
 extern NSString *const FBPKeyNoPYMK;            // Remove "People you may know"
-extern NSString *const FBPKeyNoReels;           // Remove the reels carousel
-extern NSString *const FBPKeyNoStories;         // Remove the stories tray
+extern NSString *const FBPKeyNoReels;           // Remove Reels from the feed
+extern NSString *const FBPKeyNoStories;         // Remove stories from the feed
+extern NSString *const FBPKeyNoMainStories;     // Remove top Stories tray
 extern NSString *const FBPKeyNoStoryPYMK;       // Remove PYMK from the story tray
 extern NSString *const FBPKeyNoThreads;         // Remove the Threads promo unit
 extern NSString *const FBPKeyNoGroupSuggestions;// Remove "groups you should join"
 extern NSString *const FBPKeyNoSuggestedPages;  // Remove "suggested pages for you"
 extern NSString *const FBPKeyNoSurveys;         // Remove "are you interested in this post?" surveys
 extern NSString *const FBPKeyNoCommentProductBanner; // Remove the affiliate/product link banner in the comment sheet
+extern NSString *const FBPKeyNoCommentEmojiBar; // Remove the quick reaction emoji bar above the comment composer
 extern NSString *const FBPKeyNoReelsRecommended; // Remove the "Recommended" mid-card interstitial in Reels
 
 // Confirmations (opt-in: guard an action behind a prompt)
@@ -79,9 +70,6 @@ extern NSString *const FBPKeyConfirmPost;       // Confirm before publishing a p
 // Downloads
 extern NSString *const FBPKeyReelsDownloaderEnabled;
 extern NSString *const FBPKeyStoryDownloaderEnabled;
-/// Ask which quality to save when Facebook serves more than one rendition.
-/// Off means "take the best one and start", which is what the downloaders did
-/// before the picker existed.
 extern NSString *const FBPKeyDownloadQualityPicker;
 
 // Reels
@@ -91,12 +79,13 @@ extern NSString *const FBPKeyReelsHideOverlay;  // Strip the Reels overlay (alwa
 extern NSString *const FBPKeyAnonymousStories;
 extern NSString *const FBPKeyNoAutoNext;
 
-// Feed interaction
 extern NSString *const FBPKeyFeedLike;          // Confirm every like (feed + Reels)
 
 // Appearance
 extern NSString *const FBPKeyOLED;              // True-black background in dark mode
 extern NSString *const FBPKeyOLEDDividers;      // Show the faint post separators in OLED mode (off = fully black feed)
+extern NSString *const FBPKeyHideSidebarUpgrades;     // Hide the "Upgrades" row in the left menu
+extern NSString *const FBPKeyHideSidebarAlsoFromMeta; // Hide the "Also from Meta" row in the left menu
 extern NSString *const FBPKeyDisableHDR;        // Force SDR rendering (clamp HDR photos and video)
 extern NSString *const FBPKeyFont;              // Chosen UI font family ("" / unset = original)
 extern NSString *const FBPKeyFontScale;         // Custom-font size multiplier ("" / unset = 1.0)
@@ -110,36 +99,28 @@ extern NSString *const FBPKeyLinksInSafari;     // Open external links in the de
 
 // Diagnostics
 extern NSString *const FBPKeyLogsKeep;          // keep the diagnostic log across launches
+extern NSString *const FBPKeyOLEDGreyDiag;      // log OLED surfaces left grey (FBP_DIAG only)
 // Sideload compatibility
-/// Pin keychain calls that need it to the probed access group (see
-/// src/PluginsInject/SecRebinds.xm). On by default; turning it off disables the
-/// SecItem* rewriting entirely, which is the A/B for a keychain-related crash.
-/// SecRebinds.xm is shared with FBPNotifyBridge.dylib, which cannot see this
-/// header, so it reads the raw @c "keychainRebind" key out of the defaults
-/// suite — keep the two in step.
+/// Pins keychain calls to the probed access group. SecRebinds.xm cannot see
+/// this header and reads the raw @c "keychainRebind" key: keep the two in step.
 extern NSString *const FBPKeyKeychainRebind;
 
-/// Run Facebook's own push client sync when a badge-only silent push arrives,
-/// so a like / comment / tag notification is fetched and shown instead of only
-/// moving the badge. See src/Features/Notifications/FBPNotifClientSync.xm.
 extern NSString *const FBPKeyNotifClientSync;
 
-// Other
 extern NSString *const FBPKeyNotifyUpdates;
-extern NSString *const FBPKeyAutoClearCache;
+extern NSString *const FBPKeyAutoClearCache;    // Sweep the caches on every launch
+extern NSString *const FBPKeyCacheSchedule;     // Sweep on a UTC schedule instead: "off", "12" or "24" hours
 extern NSString *const FBPKeyLanguage;          // In-tweak UI language ("" = English/Base, "fr", …)
 
-// Internal
 extern NSString *const FBPKeyIntroduced;        // Onboarding has been shown
 extern NSString *const FBPKeyLastNotifiedVersion; // Latest release the user was told about
 extern NSString *const FBPKeyResolvedGitHubOwner; // GitHub owner last found live (primary or mirror)
+extern NSString *const FBPKeyLastCacheSweep;    // When the caches were last swept, as a Unix time
 
 #pragma mark - Confirmations
 
-/// One shared "a confirmation is on screen" latch, so the two confirmation
-/// paths (the ComponentKit forwarder and the method-swizzle commit hooks) never
-/// stack a second prompt on the first, which previously made tapping a post
-/// raise the prompt repeatedly.
+/// One shared latch, so the two confirmation paths (the ComponentKit forwarder
+/// and the method-swizzle commit hooks) never stack a second prompt on a first.
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -151,10 +132,8 @@ void FBPSetConfirmPromptVisible(BOOL visible);
 
 #pragma mark - Fonts
 
-/// Reentrancy / self-exclusion guard for the font-replacement hooks. The tweak's
-/// own UI (FBPFont) and the font hooks themselves build UIFont objects; this latch
-/// is raised around that work so those requests fall through to the original font
-/// instead of being recursively replaced. Only Facebook's own text is swapped.
+/// Reentrancy guard: the tweak's own UI and the font hooks themselves build
+/// UIFont objects, which must fall through instead of being replaced again.
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -166,9 +145,8 @@ void FBPSetFontScopeActive(BOOL active);
 
 #pragma mark - Ads
 
-/// Ad detection for News Feed unit models. Defined in FBPAdsHooks.xm (so every
-/// ad rule lives in one place) and called by the single FBMemModelObject filter
-/// in FBPFeedHooks, which keeps that model hooked exactly once.
+/// Defined in FBPAdsHooks.xm and called from the single FBMemModelObject filter
+/// in FBPFeedHooks, so that model stays hooked exactly once.
 #ifdef __cplusplus
 extern "C" BOOL FBPModelIsBlockedAd(id model);
 #else
@@ -176,20 +154,15 @@ extern BOOL FBPModelIsBlockedAd(id model);
 #endif
 
 #pragma mark - Accessibility identifiers used to locate Facebook views
-//
-// These are stable across app versions because Facebook's own UI tests depend
-// on them, which makes them a far better anchor than ComponentKit's generated
-// view class names. Verified present in FB v570.0.0 and v574.0.0.
+// Stable across app versions because Facebook's own UI tests depend on them.
 
 extern NSString *const FBPAXFeedLikeButton;     // cell-ufi-like-button
 extern NSString *const FBPAXReelsLikeButton;    // shorts-like-top-button
 extern NSString *const FBPAXNavSettingsButton;  // nav-settings-button
 
 #pragma mark - View tags
-//
-// Injected container views are located again on subsequent layout passes with
-// -viewWithTag: rather than being re-created, so repeated -layoutSubviews calls
-// do not stack duplicate buttons.
+// Found again with -viewWithTag: rather than re-created, so repeated layout
+// passes cannot stack duplicate buttons.
 
 typedef NS_ENUM(NSInteger, FBPViewTag) {
     FBPViewTagStoryButton  = 0x7B902,

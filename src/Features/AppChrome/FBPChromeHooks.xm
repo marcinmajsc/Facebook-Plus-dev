@@ -8,6 +8,7 @@
 #import "FBPSettingsController.h"
 #import "FBPWelcomeController.h"
 #import "FBPUpdateChecker.h"
+#import "FBPCacheCleaner.h"
 #import "FBPSheet.h"
 #import "FBPToast.h"
 
@@ -156,31 +157,139 @@ static void FBPInterceptSettingsButton(UIView *root) {
 
 #pragma mark - Top "facebook" wordmark
 
-/// The blue "facebook" wordmark in the top navigation bar. It renders as a
-/// UIImageView carrying the "…view selector" accessibility label (its normal tap
-/// opens Facebook's feed/view selector). Found by that label rather than a class
-/// name, so an app update degrades this one entry point instead of crashing.
-static UIImageView *FBPFindNavLogo(UIView *root) {
+/// Breadth-first search under @c root for the first view the block accepts,
+/// bounded so a layout pass never walks an unbounded tree.
+static UIView *FBPFirstViewWhere(UIView *root, NSInteger limit,
+                                 BOOL (^test)(UIView *candidate)) {
     NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:root];
     NSInteger visited = 0;
-    while (queue.count && visited < 300) {
+    while (queue.count && visited < limit) {
         UIView *candidate = queue.firstObject;
         [queue removeObjectAtIndex:0];
         visited += 1;
-        if ([candidate isKindOfClass:UIImageView.class]) {
-            NSString *label = candidate.accessibilityLabel.lowercaseString;
-            if ([label containsString:@"view selector"]) {
-                return (UIImageView *)candidate;
-            }
-        }
+        if (test(candidate)) return candidate;
         [queue addObjectsFromArray:candidate.subviews];
     }
     return nil;
 }
 
-/// Long press on the "facebook" wordmark opens Facebook Plus settings. The
-/// wordmark's normal tap (the view selector) is left untouched: the long-press
-/// recognizer does not cancel touches, so a quick tap still reaches Facebook.
+/// Is this the top "facebook" wordmark? Two tests, because the bar differs by
+/// OS: an accessibility identifier containing "wordmark" (the app ships both
+/// "facebook-wordmark" and "fb-nav-header-wordmark", neither translated), or
+/// else an image view labelled Facebook and shaped like the wordmark. Neither
+/// test alone finds it on both the iOS 18 bar and the newer one.
+static BOOL FBPIsWordmarkView(UIView *candidate) {
+    NSString *identifier = candidate.accessibilityIdentifier;
+    if (identifier.length &&
+        [identifier.lowercaseString containsString:@"wordmark"]) {
+        return YES;
+    }
+    if (![candidate isKindOfClass:UIImageView.class]) return NO;
+    if (![candidate.accessibilityLabel isEqualToString:@"Facebook"]) return NO;
+    CGSize size = candidate.bounds.size;
+    return size.width > size.height && size.height > 0 && size.height <= 60;
+}
+
+/// What the top bar holds when the wordmark is not in it. Diagnostic builds
+/// only, once per launch, for a phone that cannot be attached to.
+static void FBPReportWordmarkMiss(UIView *bar) {
+#if FBP_DIAG
+    static BOOL reported = NO;
+    if (reported) return;
+    reported = YES;
+
+    UIView *root = bar.window ?: bar;
+    FBPDiag(@"wordmark", @"not found · bar %@ frame=%@ hidden=%d · window=%d",
+            NSStringFromClass(bar.class), NSStringFromCGRect(bar.frame),
+            bar.hidden, bar.window != nil);
+
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:root];
+    NSInteger visited = 0;
+    NSInteger printed = 0;
+    while (queue.count && visited < 1200 && printed < 40) {
+        UIView *candidate = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        visited += 1;
+        [queue addObjectsFromArray:candidate.subviews];
+
+        // Only what could plausibly be the wordmark: something named, or any
+        // image view sitting in the top bar's band of the screen.
+        BOOL named = candidate.accessibilityIdentifier.length > 0 ||
+                     candidate.accessibilityLabel.length > 0;
+        BOOL image = [candidate isKindOfClass:UIImageView.class];
+        if (!named && !image) continue;
+        CGRect inWindow = [candidate convertRect:candidate.bounds toView:nil];
+        if (CGRectGetMinY(inWindow) > 160) continue;
+
+        printed += 1;
+        FBPDiag(@"wordmark", @"  %@ id=%@ label=%@ frame=%@",
+                NSStringFromClass(candidate.class),
+                candidate.accessibilityIdentifier ?: @"(nil)",
+                candidate.accessibilityLabel ?: @"(nil)",
+                NSStringFromCGRect(inWindow));
+    }
+#endif
+}
+
+/// Long press on the top "facebook" wordmark opens Facebook Plus settings.
+///
+/// The wordmark is a decorative @c UIImageView: userInteractionEnabled = NO, no
+/// tap action, inside a ComponentKit top bar under FBNavigationBar and wrapped
+/// by a plain UIView that does carry interaction. So the gesture goes on that
+/// wrapper. The "…view selector" accessibility label older versions matched on
+/// does not exist on current builds at all.
+///
+/// A miss inside the bar widens the search to the whole window rather than
+/// giving up: on iOS 26+ the bar still lays out but the wordmark is mounted
+/// elsewhere, and this long press is the tweak's main entry point.
+///
+/// Its own result keeps it off the layout path: while the attached view is
+/// still in a window nothing is walked. Only a ComponentKit re-mount costs
+/// another walk, and a bar with no wordmark in it is re-examined once a second
+/// rather than on every layout pass.
+static __weak UIView *gFBPWordmarkTarget = nil;
+static CFAbsoluteTime gFBPWordmarkSearchedAt = 0;
+
+static void FBPAttachWordmarkGesture(UIView *bar) {
+    UIView *attached = gFBPWordmarkTarget;
+    if (attached && attached.window) return;
+
+    CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+    if (now - gFBPWordmarkSearchedAt < 1.0) return;
+    gFBPWordmarkSearchedAt = now;
+
+    BOOL (^test)(UIView *) = ^BOOL(UIView *candidate) {
+        return FBPIsWordmarkView(candidate);
+    };
+
+    BOOL inBar = YES;
+    UIView *logo = FBPFirstViewWhere(bar, 600, test);
+    if (!logo && bar.window) {
+        inBar = NO;
+        logo = FBPFirstViewWhere(bar.window, 1200, test);
+    }
+    if (!logo) {
+        FBPReportWordmarkMiss(bar);
+        return;
+    }
+
+    // The image view is non-interactive; its wrapper carries touches and is sized
+    // to the wordmark. Fall back to the image view itself if it has no superview.
+    UIView *target = logo.superview ?: logo;
+    target.userInteractionEnabled = YES;
+    FBPAttachSettingsGesture(target);
+    gFBPWordmarkTarget = target;
+
+    static BOOL logged = NO;
+    if (!logged) {
+        logged = YES;
+        FBPTraceLine(@"wordmark attached · %@ · id=%@ · %@",
+                     NSStringFromClass(target.class),
+                     logo.accessibilityIdentifier ?: @"(nil)",
+                     inBar ? @"in bar" : @"elsewhere in window");
+    }
+}
+
 %group FBPNavLogo
 
 %hook FBNavigationBar
@@ -189,17 +298,32 @@ static UIImageView *FBPFindNavLogo(UIView *root) {
     FBPTraceFire("chrome.FBNavigationBar.layoutSubviews");
     %orig;
     // FBNavigationBar is not declared as a UIView subclass in the tweak's
-    // headers, so cast to reach the view-tree helpers.
-    UIImageView *logo = FBPFindNavLogo((UIView *)self);
-    if (logo) {
-        logo.userInteractionEnabled = YES;
-        FBPAttachSettingsGesture(logo);
-    }
+    // headers, so cast to reach the view-tree helpers. The hook also runs for the
+    // KVO subclass (NSKVONotifying_FBNavigationBar), the live instance on device.
+    FBPAttachWordmarkGesture((UIView *)self);
 }
 
 %end
 
 %end // FBPNavLogo
+
+// The app header on newer builds. FBNavigationBar still lays out there, but the
+// header the user sees — and the one the wordmark is mounted under — is this
+// view, so it drives the search too rather than relying on the other bar's
+// layout happening to coincide.
+%group FBPNavLogoMovable
+
+%hook FBMovableNavigationBarView
+
+- (void)layoutSubviews {
+    FBPTraceFire("chrome.FBMovableNavigationBarView.layoutSubviews");
+    %orig;
+    FBPAttachWordmarkGesture(self);
+}
+
+%end
+
+%end // FBPNavLogoMovable
 
 #pragma mark - Launch bootstrap
 
@@ -210,21 +334,15 @@ static UIImageView *FBPFindNavLogo(UIView *root) {
 - (BOOL)application:(UIApplication *)application
     didFinishLaunchingWithOptions:(NSDictionary *)options {
     FBPTraceFire("chrome.FBBaseAppDelegate.application");
-    BOOL result = %orig;
 
-    if (FBPEnabled(FBPKeyAutoClearCache)) {
-        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-            NSString *cachePath = NSSearchPathForDirectoriesInDomains(
-                NSCachesDirectory, NSUserDomainMask, YES).firstObject;
-            NSArray<NSString *> *contents =
-                [NSFileManager.defaultManager contentsOfDirectoryAtPath:cachePath error:NULL];
-            for (NSString *item in contents) {
-                [NSFileManager.defaultManager
-                    removeItemAtPath:[cachePath stringByAppendingPathComponent:item]
-                               error:NULL];
-            }
-        });
-    }
+    // Before %orig, not after: the sweep has to finish before Facebook opens
+    // its feed and session stores, or it deletes what they are already reading
+    // and the feed fails a page or two in. It stages rather than unlinks, so
+    // the wait here is a handful of renames, and it decides for itself whether
+    // the user's schedule has one owed.
+    [FBPCacheCleaner clearCachesAtLaunchIfDue];
+
+    BOOL result = %orig;
 
     [FBPWelcomeController presentIfNeeded];
 
@@ -274,8 +392,14 @@ void FBPInitChromeHooks(void) {
         FBP_ONCE(gAppDelegate) { %init(FBPAppDelegate); }
     }
 
-    // Long-press the top "facebook" wordmark to open Facebook Plus settings.
+    // Long-press the top "facebook" wordmark to open Facebook Plus settings. The
+    // wordmark is a ComponentKit image view inside FBNavigationBar, so re-scan on
+    // that bar's layout (it also fires for the NSKVONotifying_ KVO subclass).
     if (objc_getClass("FBNavigationBar")) {
         FBP_ONCE(gNavLogo) { %init(FBPNavLogo); }
+    }
+
+    if (objc_getClass("FBMovableNavigationBarView")) {
+        FBP_ONCE(gNavLogoMovable) { %init(FBPNavLogoMovable); }
     }
 }

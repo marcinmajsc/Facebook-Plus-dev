@@ -1,6 +1,8 @@
-// Stories: incognito viewing, manual mark-as-seen, no auto-advance.
+// Stories: incognito viewing, manual mark-as-seen, no auto-advance, and
+// removal of the tray at the top of News Feed.
 
 #import "FBPlus.h"
+#import "FBPAlert.h"
 #import "FBPPrefs.h"
 #import "FBPHeaders.h"
 #import "FBPTrace.h"
@@ -69,18 +71,15 @@ shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate {
 
 #pragma mark - Incognito (server receipt)
 
-// FBSnacksBucketsSeenStateManager above drives local seen-state, but the receipt
-// that actually tells the author "you viewed this" is sent by
-// FBSnacksUnifiedSeenStateMutator. The impression tracker
-// (FBSnacksBucketSeenStateTracker) can drive that mutator directly, bypassing the
-// manager hook entirely — which is why blocking only the manager let views still
-// register. The mutator's two public send entry points are blocked here too, so
+// The receipt that tells the author "you viewed this" is sent by
+// FBSnacksUnifiedSeenStateMutator, which the impression tracker can drive
+// directly: blocking only the seen-state manager still let views register, so
+// the mutator's two public send entry points are blocked here too, so
 // no receipt leaves the device whichever path triggered it.
 //
-// Both are fire-and-forget void methods, so returning early leaves no completion
-// dangling. The manual "mark as seen" drives the manager synchronously with
-// gAllowSeenPassthrough set, and the manager forwards to this mutator on the same
-// stack, so that one explicit receipt still flows through.
+// Both are fire-and-forget void methods, so returning early leaves nothing
+// dangling. The manual "mark as seen" sets gAllowSeenPassthrough and the
+// manager forwards on the same stack, so that one receipt still flows.
 
 %group FBPStorySeenMutator
 
@@ -112,21 +111,14 @@ shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate {
 
 %hook FBSnacksBucketViewController
 
-/// The per-author story-card controller owns the auto-advance machinery. When a
-/// card's photo timer elapses or its video plays to the end, the media view's
-/// completion delegate fires and advances — to the next card within the author,
-/// or, on the last card, rolling over to the next author. No-oping that one
-/// delegate stops every automatic advance while leaving manual navigation
-/// untouched: a tap goes through navigateToNextItem (a different navigation
-/// action) and a swipe through the bucket displayer's own scroll, neither of
-/// which routes through here. It is a void delegate the app itself already
-/// no-ops on several paths (VoiceOver, its own _autoForwardDisabled guard), so
-/// returning early is a state the app is built to handle — the card just holds
-/// on its last frame.
+/// The media view's completion delegate is what advances a story, so no-oping
+/// it stops every automatic advance and leaves manual navigation alone: a tap
+/// goes through navigateToNextItem and a swipe through the bucket displayer's
+/// own scroll. The app already no-ops this delegate on several paths of its
+/// own, so holding on the last frame is a state it is built to handle.
 ///
-/// The previous target, FBSnacksThreadSwitcherViewController, does not implement
-/// this (nor _advanceToNextItemWithNavigationAction:), so that hook was installed
-/// as a dead new method and never fired — which is why auto-advance kept running.
+/// FBSnacksThreadSwitcherViewController does not implement it, so hooking that
+/// class only added a dead method and auto-advance kept running.
 - (void)mediaViewDidPlayToEnd:(id)mediaView {
     FBPTraceFire("story.FBSnacksBucketViewController.mediaViewDidPlayToEnd");
     if (FBPEnabled(FBPKeyNoAutoNext)) return;
@@ -198,29 +190,14 @@ shouldMarkThreadSeenStateUpdates:(BOOL)shouldUpdate {
 /// it is wired straight to a confirmation prompt — matching the like confirmation
 /// — rather than an intermediate one-item menu.
 - (void)confirmAndMarkAsSeen {
-    UIViewController *host = self.controller;
-    if (!host) return;
-    while (host.presentedViewController) host = host.presentedViewController;
-
-    UIAlertController *alert =
-        [UIAlertController alertControllerWithTitle:@"Mark as seen"
-                                            message:@"Send the read receipt for this story now?"
-                                     preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel"
-                                              style:UIAlertActionStyleCancel
-                                            handler:nil]];
     __weak typeof(self) weakSelf = self;
-    UIAlertAction *confirm =
-        [UIAlertAction actionWithTitle:@"Mark as seen"
-                                 style:UIAlertActionStyleDefault
-                               handler:^(UIAlertAction *action) {
-            [weakSelf markCurrentThreadAsSeen];
-        }];
-    [alert addAction:confirm];
-    alert.preferredAction = confirm;
-
-    alert.view.tintColor = FBPTintColor();
-    [host presentViewController:alert animated:YES completion:nil];
+    [FBPAlert showWithTitle:@"Mark as seen"
+                    message:@"Send the read receipt for this story now?"
+                cancelTitle:FBPL(@"common.cancel")
+               confirmTitle:@"Mark as seen"
+                destructive:NO
+                  onConfirm:^{ [weakSelf markCurrentThreadAsSeen]; }
+                   onCancel:nil];
 }
 
 @end
@@ -269,25 +246,14 @@ static UIViewController *FBPCurrentStoryViewer(void) {
 
 #pragma mark - Appending a row to Facebook's own story menu
 
-// How the story "..." sheet is actually built (traced by disassembly):
+// The sheet's rows are C++ structs built into a std::vector<FDSControl>, so
+// there is no array to append to. Each builder is gated by a boolean on
+// FBSnacksTrayTileMenuConfiguration, and shouldShowInlineSnacksDebugOverlay is
+// an internal debug flag off in every production build: forcing it on and
+// replacing its builder yields a real row in Facebook's own styling.
 //
-//   -[FBSnacksHeaderDefaultComponent didTapMore]
-//     -> -[FBSnacksSharedActionHelpers showBottomSheetWithIntentHandler:...]
-//     -> -[FBSnacksSettingsBottomSheetActionHandlerV2
-//          showSettingsBottomSheetWithBucket:whenClosed:source:...]
-//     -> builds a std::vector<FDSControl> -> FDSControlsMenu -> intent
-//
-// The rows are C++ structs, not Objective-C objects, so there is no array to
-// append to from here. There is, however, a set of builder methods each gated by
-// a boolean on FBSnacksTrayTileMenuConfiguration — and one of them,
-// `shouldShowInlineSnacksDebugOverlay`, is an internal debug flag that is off in
-// every production build. Forcing that flag on and replacing its builder yields
-// one real row in Facebook's own menu, in Facebook's own styling, without
-// touching the underlying C++ vector.
-//
-// FDSControl is 216 bytes and returned by value (sret). It is never inspected
-// here — it is produced by Facebook's own exported converter and passed straight
-// back — so an opaque buffer of the right size is enough.
+// FDSControl is 216 bytes, returned by value and never inspected here, so an
+// opaque buffer of the right size is enough.
 typedef struct { char opaque[216]; } FBPFDSControl;
 
 /// Facebook's exported bridge from an ObjC-constructible object to an FDSControl.
@@ -418,18 +384,10 @@ static void FBPInstallStoryFallbackButton(UIViewController *controller) {
     [host addSubview:button];
     [host bringSubviewToFront:button];
 
-    // A second row rather than a fourth slot in the first.
-    //
-    //     ⌄   ⋯   ✕
-    //             ⬇      <- this button, directly under the close button
-    //
-    // Placing it beside "⋯" crowded a row Facebook already fills, and on a narrow
-    // screen it collided with the author's name. Sitting under ✕ keeps it on the
-    // same right-hand axis, clear of the other controls, and visually distinct.
-    //
-    // Measured from a device screenshot (iPhone 13, 390pt wide, 47pt safe-area
-    // top): the "⌄ ⋯ ✕" row is centred 41pt below the safe-area top, with ✕
-    // centred 24pt in from the right edge.
+    // A second row, directly under the close button: beside "..." it crowded a
+    // row Facebook already fills and collided with the author's name on a
+    // narrow screen. Measured on a 390pt screen with a 47pt safe-area top, the
+    // header row is centred 41pt below it with the glyph 24pt in from the right.
     static const CGFloat kHeaderRowCentre = 41.0;
     static const CGFloat kCloseCentreFromRight = 24.0;
     static const CGFloat kRowGap = 44.0;
@@ -461,6 +419,97 @@ static void FBPInstallStoryFallbackButton(UIViewController *controller) {
 
 %end // FBPStoryFallback
 
+#pragma mark - Stories tray (News Feed)
+
+// The News Feed story tray is a ComponentKit *section* of the feed's own data
+// source, not a feed unit and not a view that can be hidden.
+// FBInlineSnacksSectionComponent is the factory that builds it, and refusing to
+// build it is what removes it. Sizing its cell to zero instead keeps the
+// section in the data source and lies to the layout about an item it has
+// already measured, which is how the feed gets wedged.
+//
+// Which of the feed's story modules runs is decided per session, so one
+// refusal is not enough: the story section is refused outright, while the
+// shared top-of-feed section carries other modules and only loses its tray.
+
+%group FBPStoryTray
+
+%hook FBInlineSnacksSectionComponent
+
++ (id)newWithSession:(id)session
+    inlineSnacksController:(id)controller
+              initialModel:(id)model {
+    FBPTraceFire("story.FBInlineSnacksSectionComponent.newWithSession");
+    if (FBPEnabled(FBPKeyNoMainStories)) return nil;
+    return %orig;
+}
+
+%end
+
+%end // FBPStoryTray
+
+%group FBPStoryTrayRender
+
+%hook FBInlineSnacksRenderSectionComponent
+
+/// The newer wrapper around the section above. Its whole body is a send of that
+/// factory, so refusing here is the same refusal one step earlier, and the row
+/// survives the older half being retired.
+- (id)render:(id)state {
+    FBPTraceFire("story.FBInlineSnacksRenderSectionComponent.render");
+    if (FBPEnabled(FBPKeyNoMainStories)) return nil;
+    return %orig;
+}
+
+%end
+
+%end // FBPStoryTrayRender
+
+#pragma mark - Stories tray (shared top-of-feed section)
+
+/// Non-zero while this thread is inside the shared top-of-feed section's build.
+static __thread NSUInteger gTopOfFeedDepth = 0;
+
+%group FBPStoryTrayTopOfFeed
+
+%hook FBUnifiedTofuSection_Spec
+
+- (id)render:(id)state {
+    FBPTraceFire("story.FBUnifiedTofuSection_Spec.render");
+    if (!FBPEnabled(FBPKeyNoMainStories)) return %orig;
+    gTopOfFeedDepth++;
+    // A depth left raised would refuse trays on surfaces this row does not cover.
+    @try {
+        return %orig;
+    } @finally {
+        gTopOfFeedDepth--;
+    }
+}
+
+%end
+
+%hook FBSnacksTrayCollectionComponent
+
+/// Every snacks surface draws its tray with this one component, the Reels tab
+/// among them, so the refusal is armed only for the section above: ComponentKit
+/// builds a section's children inside that section's own -render:, on the
+/// calling thread. @c options is a C++ struct pointer and is only forwarded.
++ (id)newWithModel:(id)model
+           options:(const void *)options
+           toolbox:(id)toolbox
+thumbnailImageProvider:(id)provider {
+    FBPTraceFire("story.FBSnacksTrayCollectionComponent.newWithModel");
+    if (gTopOfFeedDepth > 0 && FBPEnabled(FBPKeyNoMainStories)) {
+        FBPTraceFire("story.FBSnacksTrayCollectionComponent.refused");
+        return nil;
+    }
+    return %orig;
+}
+
+%end
+
+%end // FBPStoryTrayTopOfFeed
+
 #pragma mark - Init
 
 void FBPInitStoryHooks(void) {
@@ -471,7 +520,7 @@ void FBPInitStoryHooks(void) {
         } else if ([seenManager instancesRespondToSelector:FBPMarkSeenLegacySelector()]) {
             FBP_ONCE(gSeenLegacy) { %init(FBPStorySeenLegacy); }
         } else {
-            FBPLog(@"no known _markThreadAsSeen: variant — incognito disabled");
+            FBPLogOnce(@"no known _markThreadAsSeen: variant — incognito disabled");
         }
     }
 
@@ -484,7 +533,7 @@ void FBPInitStoryHooks(void) {
             @selector(markUnifiedThreadsAsSeenForBucket:bucket:idempotenceToken:)]) {
         FBP_ONCE(gSeenMutator) { %init(FBPStorySeenMutator); }
     } else {
-        FBPLog(@"FBSnacksUnifiedSeenStateMutator send methods not found — "
+        FBPLogOnce(@"FBSnacksUnifiedSeenStateMutator send methods not found — "
                @"story seen receipt may not be fully suppressed");
     }
 
@@ -492,7 +541,7 @@ void FBPInitStoryHooks(void) {
     if (bucketVC && [bucketVC instancesRespondToSelector:@selector(mediaViewDidPlayToEnd:)]) {
         FBP_ONCE(gAdvance) { %init(FBPStoryAdvance); }
     } else {
-        FBPLog(@"story: FBSnacksBucketViewController mediaViewDidPlayToEnd: not found — "
+        FBPLogOnce(@"story: FBSnacksBucketViewController mediaViewDidPlayToEnd: not found — "
                @"auto-advance block inactive");
     }
     if (objc_getClass("FBSnacksTrayTileMenuConfiguration") &&
@@ -500,10 +549,44 @@ void FBPInitStoryHooks(void) {
         objc_getClass("FBSnacksBucketViewController")) {
         FBP_ONCE(gStoryMenu) { %init(FBPStoryMenu); }
     } else {
-        FBPLog(@"story bottom-sheet classes not found — story menu disabled");
+        FBPLogOnce(@"story bottom-sheet classes not found — story menu disabled");
     }
 
     if (objc_getClass("FBSnacksBucketViewController")) {
         FBP_ONCE(gStoryFallback) { %init(FBPStoryFallback); }
+    }
+
+    // The section components only exist once the feed stack is up, so these are
+    // latched like the others. Each factory is checked as well as its class:
+    // hooking a selector a class has lost adds an override nothing calls.
+    Class snacksSection = objc_getClass("FBInlineSnacksSectionComponent");
+    SEL sectionFactory =
+        NSSelectorFromString(@"newWithSession:inlineSnacksController:initialModel:");
+    if (snacksSection && [snacksSection respondsToSelector:sectionFactory]) {
+        FBP_ONCE(gStoryTray) { %init(FBPStoryTray); }
+    } else {
+        FBPLogOnce(@"FBInlineSnacksSectionComponent factory not found — "
+               @"stories tray stays");
+    }
+
+    Class renderSection = objc_getClass("FBInlineSnacksRenderSectionComponent");
+    if (renderSection && [renderSection instancesRespondToSelector:@selector(render:)]) {
+        FBP_ONCE(gStoryTrayRender) { %init(FBPStoryTrayRender); }
+    } else {
+        FBPLogOnce(@"FBInlineSnacksRenderSectionComponent render: not found — "
+               @"the story section is refused at its factory only");
+    }
+
+    Class topOfFeedSection = objc_getClass("FBUnifiedTofuSection_Spec");
+    Class trayComponent = objc_getClass("FBSnacksTrayCollectionComponent");
+    SEL trayFactory =
+        NSSelectorFromString(@"newWithModel:options:toolbox:thumbnailImageProvider:");
+    if (topOfFeedSection &&
+        [topOfFeedSection instancesRespondToSelector:@selector(render:)] &&
+        trayComponent && [trayComponent respondsToSelector:trayFactory]) {
+        FBP_ONCE(gStoryTrayTopOfFeed) { %init(FBPStoryTrayTopOfFeed); }
+    } else {
+        FBPLogOnce(@"top-of-feed tray classes not found — the tray in the "
+               @"shared section stays");
     }
 }

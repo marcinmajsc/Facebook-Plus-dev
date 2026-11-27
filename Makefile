@@ -6,8 +6,11 @@ TARGET := iphone:clang:latest:15.1
 ARCHS  := arm64
 INSTALL_TARGET_PROCESSES = Facebook
 
-# Set to 1 (or export in your environment) when building for a roothide
-# jailbreak, which needs the .jbroot loader-path indirection.
+# The layout to build for. build.py overrides this per variant and is the only
+# supported way to produce a release: rootless as it stands, rootfull with the
+# scheme cleared, and roothide with this same rootless scheme but
+# THEOS_PACKAGE_INSTALL_PREFIX cleared, which keeps the @loader_path/.jbroot
+# rpaths a roothide root needs while moving the files out from under /var/jb.
 THEOS_PACKAGE_SCHEME ?= rootless
 THEOS ?= $(HOME)/theos
 
@@ -21,6 +24,7 @@ FacebookPlus_FILES = \
 	src/Core/FBPResources.m \
 	src/Core/FBPTrace.m \
 	src/Core/FBPEntry.xm \
+	src/UI/Alert/FBPAlert.m \
 	src/UI/Toast/FBPToastWindow.m \
 	src/UI/Toast/FBPToastView.m \
 	src/UI/Toast/FBPToastManager.m \
@@ -31,6 +35,7 @@ FacebookPlus_FILES = \
 	src/Features/Onboarding/FBPWelcomeController.m \
 	src/Features/AppIcons/FBPAppIconController.m \
 	src/Features/Language/FBPLanguageController.m \
+	src/Features/Language/FBPLanguagePackHooks.xm \
 	src/Features/Feed/FBPFeedHooks.xm \
 	src/Features/Feed/FBPFeedSurveyHooks.xm \
 	src/Features/Ads/FBPAdsHooks.xm \
@@ -38,6 +43,7 @@ FacebookPlus_FILES = \
 	src/Features/Reels/FBPReelsSurveyHooks.xm \
 	src/Features/Reels/FBPReelsMidCardHooks.xm \
 	src/Features/Stories/FBPStoryHooks.xm \
+	src/Features/Sidebar/FBPSidebarHooks.xm \
 	src/Features/Confirmation/FBPConfirmHooks.xm \
 	src/Features/Confirmation/FBPActionConfirm.mm \
 	src/Features/AppChrome/FBPChromeHooks.xm \
@@ -63,6 +69,8 @@ FacebookPlus_FILES = \
 	src/Features/Links/FBPLinkBridge.xm \
 	src/Features/Calls/FBPCallBlocker.xm \
 	src/Features/Notifications/FBPNotifClientSync.xm \
+	src/Features/Notifications/FBPLocalNotify.xm \
+	src/Features/Cache/FBPCacheCleaner.m \
 	src/Features/Update/FBPUpdateController.m \
 	src/Features/Update/FBPUpdateChecker.m \
 	src/PluginsInject/PluginsInject.mm \
@@ -78,11 +86,12 @@ FBP_VERSION := $(shell awk -F': ' '/^Version:/{print $$2; exit}' control)
 
 # Every directory a source may #import a sibling header from. One list, used by
 # the compiler below, by the .clangd the compile-commands target writes, and by
-# scripts/verify.py — so the editor and the typechecker cannot drift from the
+# scripts/doctor.py — so the editor and the typechecker cannot drift from the
 # build the way they silently did when each kept its own copy.
 FBP_INCLUDE_DIRS = \
 	src/Core \
 	src/UI \
+	src/UI/Alert \
 	src/UI/Toast \
 	src/UI/Sheet \
 	src/Settings \
@@ -90,6 +99,7 @@ FBP_INCLUDE_DIRS = \
 	src/Features/AppChrome \
 	src/Features/AppIcons \
 	src/Features/Calls \
+	src/Features/Cache \
 	src/Features/Confirmation \
 	src/Features/Downloads \
 	src/Features/Feed \
@@ -117,7 +127,7 @@ ifeq ($(FBP_DIAG),1)
 FacebookPlus_CFLAGS += -DFBP_DIAG=1
 endif
 
-FacebookPlus_FRAMEWORKS = UIKit Foundation Photos QuartzCore CoreGraphics CoreText AVFoundation CoreMedia CoreVideo VideoToolbox Security PushKit CallKit UserNotifications
+FacebookPlus_FRAMEWORKS = UIKit Foundation Photos QuartzCore CoreGraphics CoreText AVFoundation CoreMedia CoreVideo VideoToolbox Security PushKit CallKit UserNotifications WebKit
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 
@@ -193,9 +203,10 @@ compile-commands:
 		| bear parse-sh -o compile_commands.json 2>/dev/null
 	@echo "==> Wrote compile_commands.json and .clangd"
 
-# Typecheck every source without building: fast, parallel, and across all four
-# shipped configurations (tweak and bridge, each with and without FBP_DIAG).
-# See scripts/verify.py.
+# Every check scripts/doctor.py has: the four shipped configurations
+# typechecked in parallel, both targets actually linked, and the repository's
+# own rules over whatever git tracks. This target runs all of them: a check
+# that has to be requested separately tends not to be run at all.
 .PHONY: check
 check:
-	@python3 scripts/verify.py check
+	@python3 scripts/doctor.py

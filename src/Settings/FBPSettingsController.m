@@ -11,6 +11,7 @@
 #import "FBPSettingsController.h"
 #import "FBPPrefs.h"
 #import "FBPResources.h"
+#import "FBPAlert.h"
 #import "FBPSheet.h"
 #import "FBPToast.h"
 #import "FBPAppIconController.h"
@@ -20,6 +21,7 @@
 #import "FBPLanguageController.h"
 #import "FBPWelcomeController.h"
 #import "FBPUpdateChecker.h"
+#import "FBPCacheCleaner.h"
 #import "FBPTrace.h"
 
 #import <objc/runtime.h>
@@ -44,21 +46,31 @@ static NSString *const kRowLink    = @"link";    // tappable URL (info rows)
 static NSString *const kRowDanger  = @"danger";
 static NSString *const kRowCategory = @"category"; // detail sections for a menu row
 static NSString *const kRowConfirm  = @"confirmOnEnable"; // {title,message,confirm} alert shown before a switch turns on
+// Set on a row whose own switch is off upstream: it is drawn in a muted colour
+// and stops responding to touch entirely, rather than offering a choice that
+// changes nothing. See FBPPlusModeRow and FBPRowGatesOtherRows.
+static NSString *const kRowDisabled = @"disabled";
+
+// Defined with the row builders below, used by the switch handler above them.
+static BOOL FBPRowGatesOtherRows(NSString *key);
 
 // Associated-object key for a switch's confirm-on-enable payload. Its address is
 // the key; the stored value is the kRowConfirm dictionary.
 static const void *kFBPSwitchConfirmKey = &kFBPSwitchConfirmKey;
+static const void *kFBPSliderValueLabelKey = &kFBPSliderValueLabelKey;
 
 static NSString *const kTypeSwitch   = @"switch";
 static NSString *const kTypeAction   = @"action";
 static NSString *const kTypeInfo     = @"info";
 static NSString *const kTypeCategory = @"catnav";
 static NSString *const kTypeButton   = @"button";  // title with a trailing pill button
+static NSString *const kTypeSlider   = @"slider";  // title + percentage badge + inline UISlider
 
 static NSString *const kSecRows   = @"rows";
 static NSString *const kSecFooter = @"footer";
 
 static NSString *const kActionClearCache  = @"clearCache";
+static NSString *const kActionCacheSchedule = @"cacheSchedule";
 static NSString *const kActionAppIcon     = @"appIcon";
 static NSString *const kActionFonts       = @"fonts";
 static NSString *const kActionWelcome     = @"welcome";
@@ -67,7 +79,6 @@ static NSString *const kActionSuspend     = @"suspend";
 static NSString *const kActionLanguage    = @"language";
 static NSString *const kActionCheckUpdate = @"checkUpdate";
 static NSString *const kActionDownloads   = @"downloads";
-static NSString *const kActionResetPush  = @"resetPushKeys";
 static NSString *const kActionLogExport  = @"logExport";
 static NSString *const kActionLogClear   = @"logClear";
 static NSString *const kActionPlusMode   = @"plusMode";
@@ -75,7 +86,10 @@ static NSString *const kActionPlusMode   = @"plusMode";
 static NSString *const kCellIdentifier = @"fbp.settings.row";
 static NSString *const kTelegramURL    = @"https://t.me/ReFacebookPlus";
 
-static const CGFloat kContentInset = 16.0;
+// The row follows contentView's own layout margins, the guide system cells lay
+// out against, so it tracks whatever inset UIKit draws the card with. This is
+// the hard floor for when those margins come back at zero.
+static const CGFloat kContentFloor = 12.0;
 
 #pragma mark - Icon loading
 
@@ -106,6 +120,17 @@ static UIImage *FBPSettingsIcon(NSString *name) {
 @property (nonatomic, strong) UILabel *descLabel;
 @property (nonatomic, strong) UIStackView *labelStack;
 @property (nonatomic, strong) UIView *accessoryContainer;
+@property (nonatomic, strong) UISlider *slider;
+@property (nonatomic, strong) NSLayoutConstraint *iconCenterYConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *iconTopSliderConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *labelCenterYConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *labelTopSliderConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *labelBottomRegularConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *accessoryCenterYRegularConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *accessoryCenterYSliderConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *sliderTopConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *sliderBottomConstraint;
+- (void)setSliderMode:(BOOL)sliderMode;
 @end
 
 @implementation FBPSettingsCell
@@ -114,6 +139,9 @@ static UIImage *FBPSettingsIcon(NSString *name) {
               reuseIdentifier:(NSString *)reuseIdentifier {
     if ((self = [super initWithStyle:style reuseIdentifier:reuseIdentifier])) {
         self.backgroundColor = FBPCardColor();
+        self.clipsToBounds = YES;
+        self.contentView.clipsToBounds = NO;
+
         UIView *selected = [[UIView alloc] init];
         selected.backgroundColor = [UIColor colorWithWhite:1 alpha:0.06];
         self.selectedBackgroundView = selected;
@@ -135,11 +163,22 @@ static UIImage *FBPSettingsIcon(NSString *name) {
         _titleLabel.font = FBPFont(16, UIFontWeightRegular);
         _titleLabel.textColor = UIColor.labelColor;
         _titleLabel.numberOfLines = 0;
+        _titleLabel.lineBreakMode = NSLineBreakByWordWrapping;
+        _titleLabel.allowsDefaultTighteningForTruncation = YES;
+        [_titleLabel setContentCompressionResistancePriority:UILayoutPriorityDefaultLow
+                                                     forAxis:UILayoutConstraintAxisHorizontal];
+        [_titleLabel setContentHuggingPriority:UILayoutPriorityDefaultLow
+                                       forAxis:UILayoutConstraintAxisHorizontal];
 
         _descLabel = [[UILabel alloc] init];
         _descLabel.font = FBPFont(12, UIFontWeightRegular);
         _descLabel.textColor = UIColor.secondaryLabelColor;
         _descLabel.numberOfLines = 0;
+        _descLabel.lineBreakMode = NSLineBreakByWordWrapping;
+        [_descLabel setContentCompressionResistancePriority:UILayoutPriorityDefaultLow
+                                                    forAxis:UILayoutConstraintAxisHorizontal];
+        [_descLabel setContentHuggingPriority:UILayoutPriorityDefaultLow
+                                      forAxis:UILayoutConstraintAxisHorizontal];
 
         _labelStack = [[UIStackView alloc] initWithArrangedSubviews:@[_titleLabel, _descLabel]];
         _labelStack.axis = UILayoutConstraintAxisVertical;
@@ -152,6 +191,11 @@ static UIImage *FBPSettingsIcon(NSString *name) {
         _accessoryContainer.translatesAutoresizingMaskIntoConstraints = NO;
         [self.contentView addSubview:_accessoryContainer];
 
+        _slider = [[UISlider alloc] init];
+        _slider.translatesAutoresizingMaskIntoConstraints = NO;
+        _slider.hidden = YES;
+        [self.contentView addSubview:_slider];
+
         [_labelStack setContentCompressionResistancePriority:UILayoutPriorityDefaultLow
                                                      forAxis:UILayoutConstraintAxisHorizontal];
         [_accessoryContainer setContentHuggingPriority:UILayoutPriorityRequired
@@ -159,10 +203,42 @@ static UIImage *FBPSettingsIcon(NSString *name) {
         [_accessoryContainer setContentCompressionResistancePriority:UILayoutPriorityRequired
                                                              forAxis:UILayoutConstraintAxisHorizontal];
 
+        _iconCenterYConstraint = [_iconTile.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor];
+        _iconTopSliderConstraint = [_iconTile.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:12];
+
+        _labelCenterYConstraint = [_labelStack.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor];
+        _labelCenterYConstraint.priority = UILayoutPriorityDefaultHigh;
+        _labelTopSliderConstraint = [_labelStack.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:11];
+        _labelBottomRegularConstraint = [self.contentView.bottomAnchor constraintGreaterThanOrEqualToAnchor:_labelStack.bottomAnchor constant:9];
+
+        _accessoryCenterYRegularConstraint = [_accessoryContainer.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor];
+        _accessoryCenterYSliderConstraint = [_accessoryContainer.centerYAnchor constraintEqualToAnchor:_titleLabel.centerYAnchor];
+
+        _sliderTopConstraint = [_slider.topAnchor constraintEqualToAnchor:_labelStack.bottomAnchor constant:8];
+        _sliderBottomConstraint = [self.contentView.bottomAnchor constraintEqualToAnchor:_slider.bottomAnchor constant:12];
+        _sliderBottomConstraint.priority = UILayoutPriorityDefaultHigh;
+
+        NSLayoutConstraint *cvWidth = [self.contentView.widthAnchor constraintEqualToAnchor:self.widthAnchor];
+        cvWidth.priority = UILayoutPriorityDefaultHigh;
+
+        // Equal distances on both sides, from the same guide, so the icon and the
+        // switch are always the same distance from the border as each other.
+        // Breakable, so the floor below wins if the margins are ever zero.
+        UILayoutGuide *margins = self.contentView.layoutMarginsGuide;
+        NSLayoutConstraint *iconLeadingToMargin =
+            [_iconTile.leadingAnchor constraintEqualToAnchor:margins.leadingAnchor];
+        NSLayoutConstraint *accessoryTrailingToMargin =
+            [_accessoryContainer.trailingAnchor constraintEqualToAnchor:margins.trailingAnchor];
+        iconLeadingToMargin.priority = UILayoutPriorityDefaultHigh;
+        accessoryTrailingToMargin.priority = UILayoutPriorityDefaultHigh;
+
         [NSLayoutConstraint activateConstraints:@[
-            [_iconTile.leadingAnchor constraintEqualToAnchor:self.contentView.leadingAnchor
-                                                    constant:kContentInset],
-            [_iconTile.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor],
+            cvWidth,
+
+            iconLeadingToMargin,
+            [_iconTile.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.leadingAnchor
+                                                                constant:kContentFloor],
+            _iconCenterYConstraint,
             [_iconTile.widthAnchor constraintEqualToConstant:29],
             [_iconTile.heightAnchor constraintEqualToConstant:29],
 
@@ -172,24 +248,107 @@ static UIImage *FBPSettingsIcon(NSString *name) {
             [_iconView.heightAnchor constraintEqualToConstant:22],
 
             [_labelStack.leadingAnchor constraintEqualToAnchor:_iconTile.trailingAnchor constant:12],
-            [_labelStack.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor],
+            _labelCenterYConstraint,
             [_labelStack.topAnchor constraintGreaterThanOrEqualToAnchor:self.contentView.topAnchor
                                                                constant:9],
+            _labelBottomRegularConstraint,
             [_labelStack.trailingAnchor constraintLessThanOrEqualToAnchor:_accessoryContainer.leadingAnchor
                                                                  constant:-10],
 
-            [_accessoryContainer.trailingAnchor constraintEqualToAnchor:self.contentView.trailingAnchor
-                                                               constant:-kContentInset],
-            [_accessoryContainer.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor],
+            accessoryTrailingToMargin,
+            [_accessoryContainer.trailingAnchor constraintLessThanOrEqualToAnchor:self.trailingAnchor
+                                                                        constant:-kContentFloor],
+            _accessoryCenterYRegularConstraint,
+            [_slider.leadingAnchor constraintEqualToAnchor:_labelStack.leadingAnchor],
+            [_slider.trailingAnchor constraintEqualToAnchor:margins.trailingAnchor],
             [self.contentView.heightAnchor constraintGreaterThanOrEqualToConstant:52],
         ]];
     }
     return self;
 }
 
+- (void)setSliderMode:(BOOL)sliderMode {
+    self.slider.hidden = !sliderMode;
+    if (sliderMode) {
+        self.iconCenterYConstraint.active = NO;
+        self.labelCenterYConstraint.active = NO;
+        self.labelBottomRegularConstraint.active = NO;
+        self.accessoryCenterYRegularConstraint.active = NO;
+
+        self.iconTopSliderConstraint.active = YES;
+        self.labelTopSliderConstraint.active = YES;
+        self.accessoryCenterYSliderConstraint.active = YES;
+        self.sliderTopConstraint.active = YES;
+        self.sliderBottomConstraint.active = YES;
+    } else {
+        self.iconTopSliderConstraint.active = NO;
+        self.labelTopSliderConstraint.active = NO;
+        self.accessoryCenterYSliderConstraint.active = NO;
+        self.sliderTopConstraint.active = NO;
+        self.sliderBottomConstraint.active = NO;
+
+        self.iconCenterYConstraint.active = YES;
+        self.labelCenterYConstraint.active = YES;
+        self.labelBottomRegularConstraint.active = YES;
+        self.accessoryCenterYRegularConstraint.active = YES;
+    }
+}
+
+- (void)layoutSubviews {
+    CGFloat accessoryW = self.accessoryContainer.frame.size.width;
+    if (accessoryW <= 0) accessoryW = 51.0;
+    CGFloat textWidth = self.contentView.layoutMarginsGuide.layoutFrame.size.width
+                        - 29 - 12 - 10 - accessoryW;
+    if (textWidth > 0) {
+        if (self.titleLabel.preferredMaxLayoutWidth != textWidth) {
+            self.titleLabel.preferredMaxLayoutWidth = textWidth;
+        }
+        if (self.descLabel.preferredMaxLayoutWidth != textWidth) {
+            self.descLabel.preferredMaxLayoutWidth = textWidth;
+        }
+    }
+    [super layoutSubviews];
+
+#if FBP_DIAG
+    // The card is the cell's own background, so both gaps are measured against
+    // the cell. The accessory's own subview is reported too: a switch can draw
+    // itself wider than the box it was given.
+    static NSInteger reported = 0;
+    if (reported < 4 && self.window && self.bounds.size.width > 1) {
+        reported++;
+        CGRect icon = [self convertRect:self.iconTile.bounds fromView:self.iconTile];
+        CGRect acc = [self convertRect:self.accessoryContainer.bounds
+                              fromView:self.accessoryContainer];
+        UIView *inner = self.accessoryContainer.subviews.firstObject;
+        CGRect innerRect = inner ? [self convertRect:inner.bounds fromView:inner] : CGRectZero;
+        UIEdgeInsets m = self.contentView.layoutMargins;
+        UIEdgeInsets cm = self.layoutMargins;
+        FBPDiag(@"settings",
+                @"w=%.1f cv=%@ cvMargins=(%.1f,%.1f) cellMargins=(%.1f,%.1f) "
+                @"icon=%@ acc=%@ inner=%@(%@) gapL=%.1f gapR=%.1f gapRInner=%.1f",
+                self.bounds.size.width,
+                NSStringFromCGRect(self.contentView.frame),
+                m.left, m.right, cm.left, cm.right,
+                NSStringFromCGRect(icon), NSStringFromCGRect(acc),
+                NSStringFromCGRect(innerRect),
+                inner ? NSStringFromClass(inner.class) : @"none",
+                CGRectGetMinX(icon),
+                self.bounds.size.width - CGRectGetMaxX(acc),
+                inner ? self.bounds.size.width - CGRectGetMaxX(innerRect) : -1.0);
+    }
+#endif
+}
+
 - (void)prepareForReuse {
     [super prepareForReuse];
+    [self setSliderMode:NO];
+    [self.slider removeTarget:nil action:NULL forControlEvents:UIControlEventAllEvents];
+    objc_setAssociatedObject(self.slider, @selector(tag), nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    objc_setAssociatedObject(self.slider, kFBPSliderValueLabelKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     for (UIView *subview in self.accessoryContainer.subviews) [subview removeFromSuperview];
+    for (NSLayoutConstraint *c in self.accessoryContainer.constraints.copy) {
+        [self.accessoryContainer removeConstraint:c];
+    }
     self.titleLabel.text = nil;
     self.titleLabel.textColor = UIColor.labelColor;
     self.descLabel.text = nil;
@@ -268,24 +427,69 @@ static UIImage *FBPSettingsIcon(NSString *name) {
 
 #pragma mark Cell configuration (shared)
 
+static CGFloat FBPTitleFontSize(NSString *text, CGFloat availableWidth) {
+    CGFloat screenW = UIScreen.mainScreen.bounds.size.width;
+    CGFloat baseSize = 16.0;
+    if (screenW <= 320.0) {
+        baseSize = 14.5;
+    } else if (screenW <= 375.0) {
+        baseSize = 15.5;
+    }
+    if (!text.length || availableWidth <= 0) return baseSize;
+
+    UIFont *font = FBPFont(baseSize, UIFontWeightRegular);
+    CGSize size = [text sizeWithAttributes:@{ NSFontAttributeName : font }];
+    if (size.width <= availableWidth) {
+        return baseSize;
+    }
+
+    // Attempt to scale down to fit on a single line
+    CGFloat minSingleLineSize = screenW <= 320.0 ? 12.0 : 13.0;
+    CGFloat scale = availableWidth / size.width;
+    CGFloat target = baseSize * scale;
+    if (target >= minSingleLineSize) {
+        return floor(target * 2.0) / 2.0;
+    }
+
+    // If it cannot fit on 1 line even at minSingleLineSize, allow wrapping with a comfortable font size
+    return screenW <= 320.0 ? 13.5 : 14.5;
+}
+
 - (void)configureCell:(FBPSettingsCell *)cell withRow:(NSDictionary *)row {
-    cell.titleLabel.text = row[kRowTitle];
-    cell.titleLabel.textColor = [row[kRowDanger] boolValue] ? UIColor.systemRedColor
+    BOOL disabled = [row[kRowDisabled] boolValue];
+
+    CGFloat screenW = UIScreen.mainScreen.bounds.size.width;
+    if (screenW <= 0) screenW = 375.0;
+    // Estimated text width: screen width minus card insets (16*2), content insets (16*2), icon (29), spacing (12+10), accessory (51)
+    CGFloat estimatedTextWidth = screenW - 32.0 - 134.0;
+    if (estimatedTextWidth <= 0) estimatedTextWidth = 150.0;
+
+    NSString *title = row[kRowTitle];
+    cell.titleLabel.text = title;
+    CGFloat titleSize = FBPTitleFontSize(title, estimatedTextWidth);
+    cell.titleLabel.font = FBPFont(titleSize, UIFontWeightRegular);
+    cell.titleLabel.textColor = disabled      ? UIColor.tertiaryLabelColor
+                              : [row[kRowDanger] boolValue] ? UIColor.systemRedColor
                                                             : UIColor.labelColor;
     NSString *desc = row[kRowDesc];
     cell.descLabel.text = desc;
     cell.descLabel.hidden = (desc.length == 0);
+    CGFloat descSize = screenW <= 320.0 ? 11.0 : (screenW <= 375.0 ? 11.5 : 12.0);
+    cell.descLabel.font = FBPFont(descSize, UIFontWeightRegular);
 
     UIImage *icon = FBPSettingsIcon(row[kRowIcon]);
     cell.iconView.image = icon;
     cell.iconView.tintColor = FBPIconColor();
 
     NSString *type = row[kRowType];
+    [cell setSliderMode:[type isEqualToString:kTypeSlider]];
 
     if ([type isEqualToString:kTypeSwitch]) {
         UISwitch *toggle = [[UISwitch alloc] init];
         toggle.onTintColor = FBPTintColor();
         toggle.on = FBPEnabled(row[kRowKey]);
+        [toggle setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [toggle setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
         objc_setAssociatedObject(toggle, @selector(tag), row[kRowKey],
                                  OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         if (row[kRowConfirm]) {
@@ -343,7 +547,8 @@ static UIImage *FBPSettingsIcon(NSString *name) {
         }
         // The unlock-method row opens an action sheet, so it gets the up/down
         // menu glyph rather than the push chevron the other rows use.
-        BOOL isPicker = [row[kRowKey] isEqualToString:kActionPlusMode];
+        BOOL isPicker = [row[kRowKey] isEqualToString:kActionPlusMode] ||
+                        [row[kRowKey] isEqualToString:kActionCacheSchedule];
         BOOL showChevron = [type isEqualToString:kTypeCategory] ||
                            row[kRowCategory] != nil ||
                            isPicker ||
@@ -357,6 +562,8 @@ static UIImage *FBPSettingsIcon(NSString *name) {
                 [UIImage fbp_symbolNamed:(isPicker ? @"chevron.up.chevron.down" : @"chevron.right")
                                     size:13 weight:UIImageSymbolWeightSemibold]];
             chevron.tintColor = UIColor.tertiaryLabelColor;
+            [chevron setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+            [chevron setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
             [pieces addObject:chevron];
         }
         if (pieces.count) {
@@ -364,8 +571,23 @@ static UIImage *FBPSettingsIcon(NSString *name) {
             stack.axis = UILayoutConstraintAxisHorizontal;
             stack.alignment = UIStackViewAlignmentCenter;
             stack.spacing = 7;
+            [stack setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+            [stack setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
             [self setAccessory:stack inCell:cell];
         }
+    }
+
+    // Frozen, and it has to *look* frozen. Applied last so it covers whatever
+    // the branches above put in the cell — the value label, the chevron, the
+    // icon — rather than being undone by them. userInteractionEnabled is what
+    // actually stops the touch; the colours are what stop the user reaching for
+    // it in the first place. Cells are reused, so the enabled case resets every
+    // one of these explicitly.
+    cell.contentView.alpha = disabled ? 0.4 : 1.0;
+    cell.userInteractionEnabled = !disabled;
+    if (disabled) {
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        cell.iconView.tintColor = UIColor.tertiaryLabelColor;
     }
 }
 
@@ -377,7 +599,17 @@ static UIImage *FBPSettingsIcon(NSString *name) {
         [view.trailingAnchor constraintEqualToAnchor:cell.accessoryContainer.trailingAnchor],
         [view.centerYAnchor constraintEqualToAnchor:cell.accessoryContainer.centerYAnchor],
         [view.topAnchor constraintGreaterThanOrEqualToAnchor:cell.accessoryContainer.topAnchor],
+        [view.bottomAnchor constraintLessThanOrEqualToAnchor:cell.accessoryContainer.bottomAnchor],
     ]];
+    // The switch sizes the container, never a constant: iOS 26 made UISwitch
+    // wider than the 51x31 it had been for years, so a fixed width is a
+    // conflicting required constraint and the solver picks which one loses.
+    if ([view isKindOfClass:UISwitch.class]) {
+        [NSLayoutConstraint activateConstraints:@[
+            [view.topAnchor constraintEqualToAnchor:cell.accessoryContainer.topAnchor],
+            [view.bottomAnchor constraintEqualToAnchor:cell.accessoryContainer.bottomAnchor],
+        ]];
+    }
 }
 
 - (void)fbpToggleSwitch:(UISwitch *)sender {
@@ -390,29 +622,28 @@ static UIImage *FBPSettingsIcon(NSString *name) {
         // cancel (or a dismiss) leaves both the UI and the stored preference
         // exactly as they were; only the confirm action commits.
         [sender setOn:NO animated:NO];
-        UIAlertController *alert = [UIAlertController
-            alertControllerWithTitle:confirm[@"title"]
-                             message:confirm[@"message"]
-                      preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:FBPL(@"common.cancel")
-                                                  style:UIAlertActionStyleCancel
-                                                handler:nil]];
-        [alert addAction:[UIAlertAction actionWithTitle:confirm[@"confirm"]
-                                                  style:UIAlertActionStyleDestructive
-                                                handler:^(UIAlertAction *action) {
+        [FBPAlert showWithTitle:confirm[@"title"]
+                        message:confirm[@"message"]
+                    cancelTitle:FBPL(@"common.cancel")
+                   confirmTitle:confirm[@"confirm"]
+                    destructive:YES
+                      onConfirm:^{
             [sender setOn:YES animated:YES];
             [FBPPrefs.shared setBool:YES forKey:key];
             [FBPPrefs.shared commit];
-        }]];
-        // System blue keeps the buttons legible on the alert's light background
-        // (the settings tint is tuned for the black panel, not a system alert).
-        alert.view.tintColor = UIColor.systemBlueColor;
-        [self presentViewController:alert animated:YES completion:nil];
+            if (FBPRowGatesOtherRows(key)) [self.tableView reloadData];
+        }
+                       onCancel:nil];
         return;
     }
 
     [FBPPrefs.shared setBool:sender.isOn forKey:key];
     [FBPPrefs.shared commit];
+
+    // Rows this switch gates have to redraw now, not on the next time the page
+    // is opened: turning Facebook Plus off has to grey the unlock-method row
+    // while the user is looking at it.
+    if (FBPRowGatesOtherRows(key)) [self.tableView reloadData];
 }
 
 #pragma mark Photos permission
@@ -537,14 +768,49 @@ static NSDictionary *FBPPlusModeRow(void) {
                       nil, @"crown.fill", NO) mutableCopy];
     BOOL trial = [[FBPPrefs.shared stringForKey:FBPKeyMetaPlusMode] isEqualToString:@"trial"];
     row[kRowValue] = trial ? FBPL(@"row.plusmode.trial") : FBPL(@"row.plusmode.direct");
+    // The method only means something while Facebook Plus is on: with the
+    // toggle off, every gate in FBPPlusHooks.xm declines whichever mode is
+    // stored. Offering the picker there invites a change that does nothing, so
+    // it is frozen instead — muted, and not tappable.
+    if (!FBPEnabled(FBPKeyMetaPlus)) row[kRowDisabled] = @YES;
     return row;
+}
+
+// The automatic-sweep schedule. Shows the chosen setting as its trailing value;
+// tapping it opens an action sheet (see presentCacheSchedulePicker).
+static NSDictionary *FBPCacheScheduleRow(void) {
+    NSMutableDictionary *row =
+        [FBPActionRow(kActionCacheSchedule, FBPL(@"row.cacheschedule.title"),
+                      FBPL(@"row.cacheschedule.desc"), @"clock.arrow.circlepath", NO) mutableCopy];
+
+    NSString *choice = [FBPPrefs.shared stringForKey:FBPKeyCacheSchedule];
+    if ([choice isEqualToString:@"12"]) {
+        row[kRowValue] = FBPL(@"row.cacheschedule.12h");
+    } else if ([choice isEqualToString:@"24"]) {
+        row[kRowValue] = FBPL(@"row.cacheschedule.24h");
+    } else {
+        row[kRowValue] = FBPL(@"row.cacheschedule.off");
+    }
+    // With the launch switch on, every launch already sweeps and the schedule
+    // never gets a turn. Offering it there invites a change that does nothing,
+    // so it is frozen instead — muted, and not tappable.
+    if (FBPEnabled(FBPKeyAutoClearCache)) row[kRowDisabled] = @YES;
+    return row;
+}
+
+/// YES when turning this switch changes whether *other* rows are usable, so the
+/// table has to be redrawn rather than just the switch moved.
+static BOOL FBPRowGatesOtherRows(NSString *key) {
+    return [key isEqualToString:FBPKeyMetaPlus] ||
+           [key isEqualToString:FBPKeyAutoClearCache];
 }
 
 #pragma mark - Category definitions
 
-/// The categories; each has a title, summary, menu glyph, and the grouped
-/// sections shown on its own page.
-static NSArray<NSDictionary *> *FBPCategories(void) {
+/// The categories as written: each has a title, summary, menu glyph, and the
+/// grouped sections shown on its own page. Read through FBPCategories(), which
+/// decides the order they are shown in.
+static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
     return @[
         @{ kRowTitle : FBPL(@"cat.ads.title"), kRowDesc : FBPL(@"cat.ads.summary"),
            kRowIcon : @"ads", kRowCategory : @[
@@ -555,7 +821,6 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
                 FBPSwitchRow(FBPKeyNoRecs, FBPL(@"row.norecs.title"), FBPL(@"row.norecs.desc"), @"magic"),
                 FBPSwitchRow(FBPKeyNoReels, FBPL(@"row.noreels.title"), nil, @"reels"),
                 FBPSwitchRow(FBPKeyNoReelsRecommended, FBPL(@"row.noreelsrecommended.title"), FBPL(@"row.noreelsrecommended.desc"), @"reels"),
-                FBPSwitchRow(FBPKeyNoStories, FBPL(@"row.nostories.title"), FBPL(@"row.nostories.desc"), @"incognito"),
                 FBPSwitchRow(FBPKeyNoThreads, FBPL(@"row.nothreads.title"), FBPL(@"row.nothreads.desc"), @"at"),
             ]),
             FBPSection(FBPL(@"footer.feedClutter"), @[
@@ -564,6 +829,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
                 FBPSwitchRow(FBPKeyNoSuggestedPages, FBPL(@"row.nosuggestedpages.title"), nil, @"group"),
                 FBPSwitchRow(FBPKeyNoSurveys, FBPL(@"row.nosurveys.title"), FBPL(@"row.nosurveys.desc"), @"magic"),
                 FBPSwitchRow(FBPKeyNoCommentProductBanner, FBPL(@"row.nocommentbanner.title"), FBPL(@"row.nocommentbanner.desc"), @"ads"),
+                FBPSwitchRow(FBPKeyNoCommentEmojiBar, FBPL(@"row.nocommentemojibar.title"), FBPL(@"row.nocommentemojibar.desc"), @"ads"),
             ]),
         ]},
         @{ kRowTitle : FBPL(@"cat.confirm.title"), kRowDesc : FBPL(@"cat.confirm.summary"),
@@ -579,6 +845,10 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
         ]},
         @{ kRowTitle : FBPL(@"cat.stories.title"), kRowDesc : FBPL(@"cat.stories.summary"),
            kRowIcon : @"incognito", kRowCategory : @[
+            FBPSection(nil, @[
+                FBPSwitchRow(FBPKeyNoMainStories, FBPL(@"row.nomainstories.title"), FBPL(@"row.nomainstories.desc"), @"incognito"),
+                FBPSwitchRow(FBPKeyNoStories, FBPL(@"row.nostories.title"), FBPL(@"row.nostories.desc"), @"incognito"),
+            ]),
             FBPSection(nil, @[
                 FBPSwitchRow(FBPKeyAnonymousStories, FBPL(@"row.anonstories.title"), FBPL(@"row.anonstories.desc"), @"incognito"),
                 FBPSwitchRow(FBPKeyNoAutoNext, FBPL(@"row.noautonext.title"), nil, @"reels"),
@@ -602,8 +872,8 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
         ]},
         @{ kRowTitle : FBPL(@"cat.appearance.title"), kRowDesc : FBPL(@"cat.appearance.summary"),
            kRowIcon : @"magic", kRowCategory : @[
-            FBPSection(FBPL(@"row.oled.desc"), @[
-                FBPSwitchRow(FBPKeyOLED, FBPL(@"row.oled.title"), nil, @"moon.fill"),
+            FBPSection(nil, @[
+                FBPSwitchRow(FBPKeyOLED, FBPL(@"row.oled.title"), FBPL(@"row.oled.desc"), @"moon.fill"),
                 FBPSwitchRow(FBPKeyOLEDDividers, FBPL(@"row.oleddividers.title"), FBPL(@"row.oleddividers.desc"), @"rectangle.split.1x2"),
             ]),
             FBPSection(nil, @[
@@ -612,6 +882,13 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
             FBPSection(nil, @[
                 FBPActionRow(kActionAppIcon, FBPL(@"row.appicon.title"), FBPL(@"row.appicon.desc"), @"app.badge.fill", NO),
                 FBPActionRow(kActionFonts, FBPL(@"row.fonts.title"), FBPL(@"row.fonts.desc"), @"textformat", NO),
+            ]),
+        ]},
+        @{ kRowTitle : FBPL(@"cat.sidebar.title"), kRowDesc : FBPL(@"cat.sidebar.summary"),
+           kRowIcon : @"line.3.horizontal", kRowCategory : @[
+            FBPSection(nil, @[
+                FBPSwitchRow(FBPKeyHideSidebarUpgrades, FBPL(@"row.hidesidebarupgrades.title"), nil, @"line.3.horizontal"),
+                FBPSwitchRow(FBPKeyHideSidebarAlsoFromMeta, FBPL(@"row.hidesidebaralsometa.title"), nil, @"line.3.horizontal"),
             ]),
         ]},
         @{ kRowTitle : FBPL(@"cat.plus.title"), kRowDesc : FBPL(@"cat.plus.summary"),
@@ -635,15 +912,9 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
             ]),
             FBPSection(nil, @[
                 FBPSwitchRow(FBPKeyAutoClearCache, FBPL(@"row.autoclear.title"), nil, @"arrow.triangle.2.circlepath"),
+                FBPCacheScheduleRow(),
                 FBPActionRow(kActionClearCache, FBPL(@"row.clearcache.title"), nil, @"trash.fill", NO),
                 FBPActionRow(kActionCheckUpdate, FBPL(@"row.checkupdate.title"), FBPL(@"row.checkupdate.desc"), @"arrow.down.circle", NO),
-            ]),
-            FBPSection(FBPL(@"footer.resetpushkeys"), @[
-                FBPSwitchRow(FBPKeyKeychainRebind, FBPL(@"row.keychainrebind.title"), FBPL(@"row.keychainrebind.desc"), @"key.fill"),
-                FBPSwitchRow(FBPKeyNotifClientSync, FBPL(@"row.notifclientsync.title"),
-                             FBPL(@"row.notifclientsync.desc"), @"bell.badge.fill"),
-                FBPActionRow(kActionResetPush, FBPL(@"row.resetpushkeys.title"),
-                             FBPL(@"row.resetpushkeys.desc"), @"bell.badge.fill", YES),
             ]),
             FBPSection(nil, @[
                 FBPActionRow(kActionWelcome, FBPL(@"row.welcome.title"), nil, @"hand.wave.fill", NO),
@@ -658,6 +929,10 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
                            @"doc.text", nil),
                 FBPSwitchRow(FBPKeyLogsKeep, FBPL(@"row.logskeep.title"),
                              FBPL(@"row.logskeep.desc"), @"tray.and.arrow.down.fill"),
+#if FBP_DIAG
+                FBPSwitchRow(FBPKeyOLEDGreyDiag, FBPL(@"row.oledgreydiag.title"),
+                             FBPL(@"row.oledgreydiag.desc"), @"ladybug.fill"),
+#endif
             ]),
             FBPSection(nil, @[
                 FBPActionRow(kActionLogExport, FBPL(@"row.logexport.title"),
@@ -667,6 +942,28 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
             ]),
         ]},
     ];
+}
+
+/// The categories in the order the menu shows them: alphabetical by the title
+/// the user is actually reading, rather than the order they happen to be
+/// written in above.
+///
+/// Sorted here and not by reordering the catalog, because the catalog is
+/// written in the order the features were built and the titles are translated:
+/// A to Z in English is not A to Z in Arabic or Japanese, so the order has to
+/// be decided after the strings are resolved. -localizedStandardCompare: is the
+/// comparison the Finder sorts filenames with, which is the one that treats
+/// case, accents and digits the way the current language expects.
+///
+/// Nothing depends on the position: a pushed page is matched back to its
+/// category by glyph (see -reloadCurrentCategory), never by index.
+static NSArray<NSDictionary *> *FBPCategories(void) {
+    return [FBPCategoryCatalog() sortedArrayUsingComparator:
+        ^NSComparisonResult(NSDictionary *first, NSDictionary *second) {
+        NSString *left = first[kRowTitle];
+        NSString *right = second[kRowTitle];
+        return [left localizedStandardCompare:right];
+    }];
 }
 
 #pragma mark - Category detail page
@@ -710,87 +1007,14 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
     return cell;
 }
 
-#pragma mark - Push registration reset
-
-// Facebook encrypts notification content and needs a public key the device
-// registered: FBRegisterPushTokenMutation carries hpkeParams (hpkeCiphersuite /
-// hpkeKeystoreId / hpkePubkey) and an encryption block (algorithm / key / keyId),
-// with the private halves in the keychain under
-// com.instagram.notifications.hpke / .encryption as kLatestHPKEKey,
-// kLatestEncryptionKey, kTokensKey and kLastServerSync.
-//
-// On a re-signed build those keychain reads once failed, so registration never
-// completed and the server had no key to encrypt with. The symptom: Messenger
-// and calls arrive as alert pushes, while Facebook's own notifications arrive as
-// "pim":{"nt":"badge_update"} with no alert, which iOS drops with "No content
-// that needs to alert".
-//
-// The reads work now, but kLastServerSync makes the app believe it already
-// registered, so it never sends a fresh key. Deleting these items forces it to
-// generate and register one on the next launch.
-//
-// Manual by design: a guess that needs testing, not something to run silently.
-// Facebook regenerates the removed items; no account state is touched.
-static NSUInteger FBPResetPushEncryptionKeys(void) {
-    NSArray<NSString *> *services = @[
-        @"com.instagram.notifications.hpke",
-        @"com.instagram.notifications.encryption",
-        @"com.facebook.notifications.hpke",
-        @"com.facebook.notifications.encryption",
-    ];
-    NSArray<NSString *> *accounts = @[
-        @"kLatestHPKEKey", @"kLatestEncryptionKey", @"kLastServerSync", @"kTokensKey",
-    ];
-
-    NSUInteger removed = 0;
-    for (NSString *service in services) {
-        NSDictionary *query = @{
-            (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
-            (__bridge id)kSecAttrService: service,
-            (__bridge id)kSecAttrSynchronizable: (__bridge id)kSecAttrSynchronizableAny,
-        };
-        if (SecItemDelete((__bridge CFDictionaryRef)query) == errSecSuccess) removed++;
-    }
-    for (NSString *account in accounts) {
-        NSDictionary *generic = @{
-            (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
-            (__bridge id)kSecAttrAccount: account,
-            (__bridge id)kSecAttrSynchronizable: (__bridge id)kSecAttrSynchronizableAny,
-        };
-        if (SecItemDelete((__bridge CFDictionaryRef)generic) == errSecSuccess) removed++;
-
-        NSDictionary *key = @{
-            (__bridge id)kSecClass: (__bridge id)kSecClassKey,
-            (__bridge id)kSecAttrApplicationTag: [account dataUsingEncoding:NSUTF8StringEncoding],
-        };
-        if (SecItemDelete((__bridge CFDictionaryRef)key) == errSecSuccess) removed++;
-    }
-    return removed;
-}
-
-- (void)confirmResetPushKeys {
-    UIAlertController *alert =
-        [UIAlertController alertControllerWithTitle:FBPL(@"row.resetpushkeys.title")
-                                            message:FBPL(@"resetpushkeys.message")
-                                     preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:FBPL(@"common.cancel")
-                                              style:UIAlertActionStyleCancel
-                                            handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:FBPL(@"resetpushkeys.confirm")
-                                              style:UIAlertActionStyleDestructive
-                                            handler:^(UIAlertAction *action) {
-        NSUInteger removed = FBPResetPushEncryptionKeys();
-        [FBPToastManager.shared
-            showMessage:[NSString stringWithFormat:FBPL(@"toast.pushKeysReset"), (unsigned long)removed]
-                success:YES];
-    }]];
-    [self presentViewController:alert animated:YES completion:nil];
-}
-
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     NSDictionary *row = [self rowsInSection:indexPath.section][indexPath.row];
     if (![row[kRowType] isEqualToString:kTypeAction]) return;
+    // A frozen row already refuses the touch through userInteractionEnabled;
+    // this is the guard for anything that reaches the delegate another way,
+    // such as a keyboard or accessibility activation.
+    if ([row[kRowDisabled] boolValue]) return;
     NSString *action = row[kRowKey];
 
     if ([action isEqualToString:kActionClearCache]) {
@@ -808,8 +1032,6 @@ static NSUInteger FBPResetPushEncryptionKeys(void) {
         [FBPUpdateChecker checkManuallyFromViewController:self];
     } else if ([action isEqualToString:kActionWelcome]) {
         [self dismissViewControllerAnimated:YES completion:^{ [FBPWelcomeController present]; }];
-    } else if ([action isEqualToString:kActionResetPush]) {
-        [self confirmResetPushKeys];
     } else if ([action isEqualToString:kActionReset]) {
         [self confirmReset];
     } else if ([action isEqualToString:kActionLogExport]) {
@@ -822,7 +1044,45 @@ static NSUInteger FBPResetPushEncryptionKeys(void) {
         [FBPToastManager.shared showMessage:FBPL(@"toast.logCleared") success:YES];
     } else if ([action isEqualToString:kActionPlusMode]) {
         [self presentPlusModePicker];
+    } else if ([action isEqualToString:kActionCacheSchedule]) {
+        [self presentCacheSchedulePicker];
     }
+}
+
+// Action sheet to pick how often the caches are swept automatically.
+- (void)presentCacheSchedulePicker {
+    UIAlertController *sheet = [UIAlertController
+        alertControllerWithTitle:FBPL(@"row.cacheschedule.title")
+                         message:nil
+                  preferredStyle:UIAlertControllerStyleActionSheet];
+    FBPCenterAlertText(sheet);
+
+    void (^choose)(NSString *) = ^(NSString *value) {
+        [FBPPrefs.shared setString:value forKey:FBPKeyCacheSchedule];
+        [FBPPrefs.shared commit];
+        [self reloadCurrentCategory];
+    };
+    NSArray<NSArray<NSString *> *> *choices = @[
+        @[ @"24",  FBPL(@"row.cacheschedule.24h") ],
+        @[ @"12",  FBPL(@"row.cacheschedule.12h") ],
+        @[ @"off", FBPL(@"row.cacheschedule.off") ],
+    ];
+    for (NSArray<NSString *> *choice in choices) {
+        NSString *value = choice.firstObject;
+        [sheet addAction:[UIAlertAction actionWithTitle:choice.lastObject
+                                                  style:UIAlertActionStyleDefault
+                                                handler:^(UIAlertAction *a) { choose(value); }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:FBPL(@"common.cancel")
+                                              style:UIAlertActionStyleCancel handler:nil]];
+    sheet.view.tintColor = UIColor.systemBlueColor;
+
+    // iPad: anchor the popover to the centre of the screen so it does not crash
+    // for want of a source view.
+    sheet.popoverPresentationController.sourceView = self.view;
+    sheet.popoverPresentationController.sourceRect =
+        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    [self presentViewController:sheet animated:YES completion:nil];
 }
 
 // Action sheet to pick the Facebook Plus unlock method. "Direct" forces the
@@ -832,6 +1092,7 @@ static NSUInteger FBPResetPushEncryptionKeys(void) {
         alertControllerWithTitle:FBPL(@"row.plusmode.title")
                          message:FBPL(@"row.plusmode.desc")
                   preferredStyle:UIAlertControllerStyleActionSheet];
+    FBPCenterAlertText(sheet);
 
     void (^choose)(NSString *) = ^(NSString *mode) {
         [FBPPrefs.shared setString:mode forKey:FBPKeyMetaPlusMode];
@@ -912,6 +1173,7 @@ static NSUInteger FBPResetPushEncryptionKeys(void) {
         [UIAlertController alertControllerWithTitle:FBPL(@"reset.title")
                                             message:FBPL(@"reset.message")
                                      preferredStyle:UIAlertControllerStyleAlert];
+    FBPCenterAlertText(alert);
     [alert addAction:[UIAlertAction actionWithTitle:FBPL(@"common.cancel")
                                               style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:FBPL(@"reset.confirm")
@@ -926,19 +1188,12 @@ static NSUInteger FBPResetPushEncryptionKeys(void) {
 }
 
 - (void)clearCache {
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-        NSString *cachePath = NSSearchPathForDirectoriesInDomains(
-            NSCachesDirectory, NSUserDomainMask, YES).firstObject;
-        NSArray<NSString *> *contents =
-            [NSFileManager.defaultManager contentsOfDirectoryAtPath:cachePath error:NULL];
-        for (NSString *item in contents) {
-            [NSFileManager.defaultManager
-                removeItemAtPath:[cachePath stringByAppendingPathComponent:item] error:NULL];
-        }
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [FBPToastManager.shared showMessage:FBPL(@"toast.cacheCleared") success:YES];
-        });
-    });
+    [FBPCacheCleaner clearAllCachesWithCompletion:^(unsigned long long bytesFreed) {
+        NSString *msg = bytesFreed > 0
+            ? [NSString stringWithFormat:@"%@ (%@)", FBPL(@"toast.cacheCleared"), [FBPCacheCleaner formattedByteSize:bytesFreed]]
+            : FBPL(@"toast.cacheCleared");
+        [FBPToastManager.shared showMessage:msg success:YES];
+    }];
 }
 
 @end

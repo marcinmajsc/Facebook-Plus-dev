@@ -39,6 +39,26 @@ import zipfile
 from pathlib import Path
 from typing import ClassVar
 
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    # The fallback has to actually read the file. A no-op here is silent: the
+    # device credentials in .env go missing and an SSH install reaches for the
+    # default key over a USB forward that a Wi-Fi device does not answer.
+    def load_dotenv(path=None, *_args, **_kwargs):
+        try:
+            text = Path(path or ".env").read_text()
+        except OSError:
+            return False
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            name, _, value = line.partition("=")
+            value = value.strip().strip('"').strip("'")
+            os.environ.setdefault(name.strip(), value)
+        return True
+
 ROOT = str(Path(__file__).resolve().parent)
 
 # Simulator UUID, physical iPhone id, and the legacy 40-hex form.
@@ -194,16 +214,27 @@ class IconPlist:
 class TweakBuilder:
     # Per-scheme `make package` + the versioned rename to
     # packages/Facebook-Plus-v<version>-<label>.deb. Each entry is
-    # (THEOS_PACKAGE_SCHEME, Architecture-override): rootfull is theos's empty
-    # scheme; roothide is the rootless layout (/var/jb) repackaged as arm64e,
-    # which roothide's package manager expects. (A roothide-native build would
-    # need roothide's own theos fork; this theos has no "roothide" scheme, so the
-    # arch relabel is the portable approximation, matching how comparable projects
-    # ship a roothide .deb.)
+    # (THEOS_PACKAGE_SCHEME, Architecture-override, install-prefix-override).
+    #
+    # The three layouts differ in two independent ways, and a package is only
+    # installable when both are right for the jailbreak:
+    #   rootless  files under /var/jb, and the dylib finds Substrate through
+    #             /var/jb/Library/Frameworks.
+    #   rootfull  files at the real root, and the dylib links Substrate at an
+    #             absolute /Library/Frameworks path with no rpath at all.
+    #   roothide  files at the real root AGAIN, because roothide installs them
+    #             inside a jailbreak root whose name is random, but the dylib
+    #             must reach Substrate through the @loader_path/.jbroot rpath
+    #             this theos emits under the rootless scheme. A rootfull build
+    #             cannot: its absolute path is outside that root, so the whole
+    #             dylib fails to load and nothing in the tweak runs.
+    # So roothide is the rootless scheme with the /var/jb prefix cleared, which
+    # keeps the rpaths and moves the files, and the arm64e label its package
+    # manager expects.
     SCHEME_VALUES: ClassVar[dict] = {
-        "rootless": ("rootless", None),
-        "rootfull": ("", None),
-        "roothide": ("", "iphoneos-arm64e"),
+        "rootless": ("rootless", None, None),
+        "rootfull": ("", None, None),
+        "roothide": ("rootless", "iphoneos-arm64e", ""),
     }
 
     def __init__(self, paths, control, debug):
@@ -225,25 +256,27 @@ class TweakBuilder:
                 stale.unlink()
 
     def build_scheme(self, label):
-        scheme, arch = self.SCHEME_VALUES[label]
+        scheme, arch, prefix = self.SCHEME_VALUES[label]
         out = self.output_deb(label)
         env = self.paths.make_env(self.debug)
         Log.section()
         Log.info("Building " + label + " (THEOS_PACKAGE_SCHEME='" + scheme + "'" +
-                 (", Architecture=" + arch if arch else "") + ")")
+                 (", Architecture=" + arch if arch else "") +
+                 (", install prefix cleared" if prefix == "" else "") + ")")
         subprocess.run(["make", "clean"], cwd=str(self.paths.root), env=env, check=True, stdout=subprocess.DEVNULL)
         # Clear any previous raw theos output so the freshest build is unambiguous.
         for stale in self.paths.packages.glob(self.control.package_id + "_*.deb"):
             stale.unlink()
 
-        # roothide is the default (rootful) layout under an arm64e arch label, the
-        # same way comparable projects ship one. theos writes the package's
-        # Architecture from THEOS_PACKAGE_ARCH (makefiles/package/deb.mk), and a
-        # command-line value overrides what it would otherwise read from control,
-        # so no file is touched.
+        # theos writes the package's Architecture from THEOS_PACKAGE_ARCH
+        # (makefiles/package/deb.mk) and its install paths from
+        # THEOS_PACKAGE_INSTALL_PREFIX; a value given on the command line beats
+        # what either would otherwise be, so no file is touched.
         cmd = ["make", "package", "FINALPACKAGE=1", "THEOS_PACKAGE_SCHEME=" + scheme]
         if arch:
             cmd.append("THEOS_PACKAGE_ARCH=" + arch)
+        if prefix is not None:
+            cmd.append("THEOS_PACKAGE_INSTALL_PREFIX=" + prefix)
         subprocess.run(cmd, cwd=str(self.paths.root), env=env, check=True)
 
         produced = sorted(self.paths.packages.glob(self.control.package_id + "_*.deb"),
@@ -861,9 +894,9 @@ class SSHInstaller:
     def __init__(self, paths, control, host="", port=2222, key="", udid="", no_restart=False):
         self.paths = paths
         self.control = control
-        self.host = host or os.environ.get("FBP_SSH_HOST", "")
+        self.host = host or os.environ.get("SSH_HOST", "")
         self.port = port
-        self.key = key or os.environ.get("FBP_SSH_KEY", "~/.ssh/id_ed25519")
+        self.key = key or os.environ.get("SSH_KEY", "~/.ssh/id_ed25519")
         self.udid = udid
         self.no_restart = no_restart
         self.iproxy = None
@@ -899,7 +932,11 @@ class SSHInstaller:
         self.iproxy = None
 
     def _common_opts(self):
-        return ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", "-o", "ConnectTimeout=10"]
+        # IdentitiesOnly: without it ssh offers every agent key first and the
+        # device's sshd closes the connection on its auth-try limit.
+        return ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+                "-o", "LogLevel=ERROR", "-o", "ConnectTimeout=10",
+                "-o", "IdentitiesOnly=yes"]
 
     def _ssh_base(self):
         target, port = self._target()
@@ -973,7 +1010,8 @@ class FacebookPlus:
         print("Options:")
         print("  --rootless    Build rootless package only")
         print("  --rootfull    Build rootfull package only")
-        print("  --roothide    Build roothide package only (rootless layout, arm64e arch)")
+        print("  --roothide    Build roothide package only (rootless linking, jbroot-")
+        print("                relative paths, arm64e arch)")
         print("  --trollfools  Build the TrollFools zip only (dylib + bundle)")
         print("  --all         Build every variant: rootless, rootfull, roothide and TrollFools (default)")
         print("  --debug       Build with FBP_DIAG=1 (the [FBPDIAG] os_log trace); v" + version + ", names unchanged")
@@ -982,6 +1020,9 @@ class FacebookPlus:
         print("  --install     Sign + install over USB (devicectl, then ideviceinstaller).")
         print("                Given ALONE it skips the build and installs the existing")
         print("                packages/ IPA. Multiple devices: asks which one.")
+        print("  --both        One build, both phones: the jailbroken one over SSH and")
+        print("                the sideloaded one over USB. -u picks the sideloaded device;")
+        print("                the rest comes from .env. Implies --install.")
         print("  --ssh         With --install: dpkg the rootless .deb onto a jailbroken")
         print("                device over SSH instead of sideloading the IPA.")
         print("  --host IP     SSH to this device directly over the network (skips iproxy)")
@@ -1002,8 +1043,13 @@ class FacebookPlus:
         print("  BUNDLE_ID            Override CFBundleIdentifier for the injected IPA")
         print("  NSE_BRIDGE           Set 0 to build the IPA without the NSE session bridge")
         print("  FBP_CERT_PASSWORD    Password for the signing .p12 (else test/certificate/password.txt, default '1')")
-        print("  FBP_SSH_HOST         Default device IP for --ssh (same as --host)")
-        print("  FBP_SSH_KEY          Default SSH private key for --ssh (same as --key)")
+        print("  SSH_HOST             Default device IP for --ssh (same as --host)")
+        print("  SSH_KEY              Default SSH private key for --ssh (same as --key)")
+        print("  JAILBROKEN_UUID      Default device for an SSH install when -u is omitted")
+        print("  SIDELOAD_UUID        Default device for a USB/IPA install when -u is omitted")
+        print()
+        print("  These are read from a .env file in the project root automatically")
+        print("  (copy .env.example to .env), so the flags above can be left off.")
 
     def clean(self):
         env = self.paths.make_env()
@@ -1025,6 +1071,7 @@ class FacebookPlus:
         do_install = False
         device_sel = ""
         use_ssh = False
+        install_both = False
         ssh_host = ""
         ssh_port = 2222
         ssh_key = ""
@@ -1058,6 +1105,9 @@ class FacebookPlus:
                 do_install = True
             elif arg == "--ssh":
                 use_ssh = True
+            elif arg == "--both":
+                do_install = True
+                install_both = True
             elif arg == "--host":
                 if index + 1 >= len(args):
                     Log.error("--host requires an IP address.")
@@ -1100,22 +1150,40 @@ class FacebookPlus:
                 return 1
             index += 1
 
+        # One build, both phones: the jailbroken one over SSH and the sideloaded
+        # one over USB. Each side keeps its own device from .env, and -u selects
+        # the sideloaded one, since the SSH side is reached by host.
+        usb_udid = device_sel
+        if install_both:
+            use_ssh = True
+
+        # Fall back to the UUID in .env when none was given: the jailbroken
+        # device for an SSH install, the sideload device for a USB install.
+        if not device_sel:
+            device_sel = os.environ.get(
+                "JAILBROKEN_UUID" if use_ssh else "SIDELOAD_UUID", "")
+        if not usb_udid:
+            usb_udid = os.environ.get("SIDELOAD_UUID", "")
+
         ssh = SSHInstaller(self.paths, self.control, host=ssh_host, port=ssh_port, key=ssh_key, udid=device_sel, no_restart=ssh_no_restart) if use_ssh else None
 
         # --install given ALONE (no build/ipa/debug flag): don't build — just
         # install what is already sitting in packages/.
         if do_install and not (build_rootless or build_rootfull or build_roothide
                                or build_trollfools or force_ipa or debug):
+            status = 0
             if ssh:
-                return self.install_existing_ssh(ssh)
-            return self.install_existing_usb(device_sel, drop_nse)
+                status = self.install_existing_ssh(ssh)
+            if install_both or not ssh:
+                status = self.install_existing_usb(usb_udid, drop_nse) or status
+            return status
 
         # Nothing chosen → build the full release set (all three .deb schemes and
         # the TrollFools zip), the same set a release ships.
         if not (build_rootless or build_rootfull or build_roothide or build_trollfools):
             build_rootless = build_rootfull = build_roothide = build_trollfools = True
         # Injection and a USB install both need the rootless build.
-        if (force_ipa or (do_install and not use_ssh)) and not build_rootless:
+        if (force_ipa or install_both or (do_install and not use_ssh)) and not build_rootless:
             build_rootless = True
 
         labels = []
@@ -1138,16 +1206,16 @@ class FacebookPlus:
         injected = None
         # SSH installs the raw .deb, so the sideload IPA step is skipped for it
         # unless --ipa was asked for explicitly.
-        if not skip_ipa and (not use_ssh or force_ipa):
+        if not skip_ipa and (not use_ssh or force_ipa or install_both):
             rootless_deb = builder.output_deb("rootless") if build_rootless else None
             injected = IpaInjector(self.paths, self.control, debug).inject(rootless_deb)
 
         if do_install:
             if ssh:
                 ssh.install(builder.output_deb("rootless"))
-            else:
+            if install_both or not ssh:
                 installer = DeviceInstaller(self.paths)
-                udid = installer.select_udid(device_sel)
+                udid = installer.select_udid(usb_udid)
                 self._purge_signed()
                 signed = Signer(self.paths).sign(injected, udid, drop_nse=drop_nse)
                 if installer.install(signed or injected, udid) and signed:
@@ -1231,4 +1299,5 @@ class FacebookPlus:
 
 
 if __name__ == "__main__":
+    load_dotenv(os.path.join(ROOT, ".env"))
     sys.exit(FacebookPlus().run(sys.argv[1:]))

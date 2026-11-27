@@ -1,65 +1,22 @@
-// Survey-prompt suppression for the inline card attached to an ordinary feed post.
+// Suppress the two cards that ask a post's reader whether the post interests
+// them: the inline survey under the media, and the bumper a story hangs below
+// its footer, a second renderer the survey hook cannot reach and which comes
+// in a persistent and a triggered flavour, hence one group for each.
 //
-// This is the third and last survey surface. The other two are handled elsewhere:
-//
-//   * the Reels tab and the full-screen Reels viewer — FBPReelsSurveyHooks.xm;
-//   * standalone survey *feed units* (…PositionalFeedSurvey, …SurveyFeedUnit) —
-//     dropped at the feed-model chokepoint in FBPFeedHooks.xm.
-//
-// The one handled here is the card that hangs *under the media of a normal post*
-// ("Are you interested in this post?" / この投稿に興味がありますか?, with
-// 興味あり / 興味なし). It is FBFeedInlineSurveyComponent — a ComponentKit
-// component belonging to a host story rather than a feed unit of its own, so it
-// cannot be dropped at the feed-model chokepoint: doing that would delete the
-// whole post along with it.
-//
-// Instead the component is never built. All of this was read out of the
-// Objective-C metadata and the arm64 text of Facebook 585.0.0.64.71
-// (FBSharedFramework), not guessed:
-//
-//   * FBFeedInlineSurveyComponent declares exactly three factories, and the two
-//     short ones are four-instruction thunks that tail-call the long one through
-//     an __objc_stubs selector stub (so they dispatch through objc_msgSend and
-//     this hook catches them too):
-//
-//       +newWithActionLink:tracking:toolbox:                  @ 0x132db38
-//           mov x6, x4 / mov x4, #0 / mov x5, #0 / b <stub>
-//       +newWithActionLink:tracking:externalVariables:toolbox: @ 0x1f3f80c
-//           mov x6, x5 / mov x5, #0 / b <stub>
-//
-//     Both funnel into the one real builder, which is what is hooked below:
-//
-//       +newWithActionLink:tracking:externalVariables:
-//            dismissalExternalVariableName:toolbox:           @ 0x13c81c0
-//            type encoding @56@0:8@16@24@32@40@48
-//            (returns an object; self, _cmd, then five object arguments)
-//
-//   * Returning nil is a path Facebook's own code already takes. In that builder
-//     the action-link argument is tested immediately — `ldr x8, [sp, #0x130]` /
-//     `cbz x8, 0x13c860c` — and the branch target is `mov x19, #0x0`, falling
-//     into the shared epilogue that does `mov x0, x19` and returns. So the
-//     factory already answers nil for an ineligible story, before it even
-//     constructs its CKComponentScope. Every call site therefore has to tolerate
-//     nil already, and ComponentKit treats a nil child as absent — the card is
-//     not built and no empty cell or layout gap is reserved.
-//
-// This is why the component's *layout* is deliberately left alone. In v585 the
-// class declares no layout method of its own (only the answer/dismiss callbacks,
-// -boundsAnimationFromPreviousComponent:, -tracking and -toolbox), so suppressing
-// it that way would mean overriding an inherited CK entry point — and
-// CKComponentLayout / CKSizeRange are not declared anywhere in this tweak, so the
-// struct ABI could not be matched safely. Refusing to build the component avoids
-// the question entirely.
-//
-// The group installs only when the class and that exact class method are both
-// present, so a rename in a future Facebook build leaves this one surface
-// unsuppressed instead of taking the tweak — or the feed — down.
+// FBFeedInlineSurveyComponent is a component of the host story, not a feed
+// unit, so dropping it at the feed-model chokepoint used for standalone survey
+// units would delete the whole post. Its two short factories tail-call the long
+// one through an __objc_stubs stub, so hooking the long builder catches all
+// three. Its layout is left alone: the class declares no layout method, and the
+// inherited CK entry point would need a CKComponentLayout / CKSizeRange ABI
+// this tweak does not declare.
 
 #import "FBPlus.h"
 #import "FBPPrefs.h"
 #import "FBPHeaders.h"
 #import "FBPTrace.h"
 
+#import <objc/message.h>
 #import <objc/runtime.h>
 
 #pragma mark - Inline survey card
@@ -74,9 +31,7 @@
 dismissalExternalVariableName:(id)dismissalName
                 toolbox:(id)toolbox {
     FBPTraceFire("feed.FBFeedInlineSurveyComponent.newWithActionLink");
-    // nil is the "no card for this story" answer the factory already gives when
-    // the action link is missing, so the host post renders exactly as it does
-    // for a story that was never eligible for a survey.
+    // nil is what the factory already returns for an ineligible story.
     if (FBPEnabled(FBPKeyNoSurveys)) return nil;
     return %orig;
 }
@@ -85,19 +40,86 @@ dismissalExternalVariableName:(id)dismissalName
 
 %end // FBPFeedInlineSurvey
 
+#pragma mark - Story bumper
+
+/// Nil for a bumper this feature has no business removing, a shop incentive or
+/// a restyle call to action among them, so those keep their card.
+static BOOL FBPStoryCarriesPreferenceSignal(id story) {
+    SEL accessor = @selector(asFBPreferenceSignalsBumperTypeGraphQL);
+    if (![story respondsToSelector:accessor]) {
+        FBPTraceFire("feed.storyBumper.signalAccessorMissing");
+        return NO;
+    }
+    // A scalar messaged as an object is undefined, and siblings here are scalar.
+    const char *returnType =
+        [story methodSignatureForSelector:accessor].methodReturnType;
+    if (!returnType || returnType[0] != _C_ID) return NO;
+    return ((id (*)(id, SEL))objc_msgSend)(story, accessor) != nil;
+}
+
+// `options` is a pointer the factory dereferences, not an object: typing it
+// id would put it in reach of ARC.
+%group FBPFeedPersistentBumper
+
+%hook FBFeedStoryStandardPersistentBumperComponent
+
++ (id)newWithStory:(id)story options:(void *)options toolbox:(id)toolbox {
+    FBPTraceFire("feed.FBFeedStoryStandardPersistentBumperComponent.newWithStory");
+    if (FBPEnabled(FBPKeyNoSurveys) && FBPStoryCarriesPreferenceSignal(story)) {
+        FBPTraceFire("feed.storyBumper.persistentDropped");
+        // The factory returns nil of its own accord when the card it wraps is
+        // absent, so the row collapses rather than reserving height.
+        return nil;
+    }
+    return %orig;
+}
+
+%end
+
+%end // FBPFeedPersistentBumper
+
+%group FBPFeedTriggeredBumper
+
+%hook FBFeedStoryStandardTriggeredBumperComponent
+
++ (id)newWithStory:(id)story options:(void *)options toolbox:(id)toolbox {
+    FBPTraceFire("feed.FBFeedStoryStandardTriggeredBumperComponent.newWithStory");
+    if (FBPEnabled(FBPKeyNoSurveys) && FBPStoryCarriesPreferenceSignal(story)) {
+        FBPTraceFire("feed.storyBumper.triggeredDropped");
+        return nil;
+    }
+    return %orig;
+}
+
+%end
+
+%end // FBPFeedTriggeredBumper
+
 #pragma mark - Init
 
 void FBPInitFeedSurveyHooks(void) {
-    // FBSharedFramework is linked at launch, so this normally latches on the
-    // first pass; the installer is still re-run from the dyld image-load
-    // callback (see FBPEntry.xm) and FBP_ONCE keeps it to a single install.
     Class component = objc_getClass("FBFeedInlineSurveyComponent");
 
-    // A class method, so the metaclass is what has to respond.
     if (component &&
         [component respondsToSelector:@selector(newWithActionLink:tracking:externalVariables:dismissalExternalVariableName:toolbox:)]) {
         FBP_ONCE(gFeedInlineSurvey) { %init(FBPFeedInlineSurvey); }
     } else {
-        FBPLog(@"FBFeedInlineSurveyComponent factory not found — in-post survey cards not suppressed");
+        FBPLogOnce(@"FBFeedInlineSurveyComponent factory not found — in-post survey cards not suppressed");
+    }
+
+    SEL factory = @selector(newWithStory:options:toolbox:);
+
+    Class persistent = objc_getClass("FBFeedStoryStandardPersistentBumperComponent");
+    if (persistent && [persistent respondsToSelector:factory]) {
+        FBP_ONCE(gFeedPersistentBumper) { %init(FBPFeedPersistentBumper); }
+    } else {
+        FBPLogOnce(@"FBFeedStoryStandardPersistentBumperComponent factory not found — persistent interest prompts not suppressed");
+    }
+
+    Class triggered = objc_getClass("FBFeedStoryStandardTriggeredBumperComponent");
+    if (triggered && [triggered respondsToSelector:factory]) {
+        FBP_ONCE(gFeedTriggeredBumper) { %init(FBPFeedTriggeredBumper); }
+    } else {
+        FBPLogOnce(@"FBFeedStoryStandardTriggeredBumperComponent factory not found — triggered interest prompts not suppressed");
     }
 }

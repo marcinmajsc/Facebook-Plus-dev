@@ -33,12 +33,16 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         FBPKeyNoPYMK           : @YES,
         FBPKeyNoReels          : @YES,
         FBPKeyNoStories        : @YES,
+        // Off: the tray is the one piece of feed clutter people often want,
+        // so removing it is opt-in rather than something an update does.
+        FBPKeyNoMainStories    : @NO,
         FBPKeyNoStoryPYMK      : @YES,
         FBPKeyNoThreads        : @YES,
         FBPKeyNoGroupSuggestions : @YES,
         FBPKeyNoSuggestedPages : @YES,
         FBPKeyNoSurveys        : @YES,
         FBPKeyNoCommentProductBanner : @YES,
+        FBPKeyNoCommentEmojiBar : @YES,
         FBPKeyNoReelsRecommended : @YES,
         FBPKeyConfirmComment   : @NO,
         FBPKeyConfirmFriend    : @NO,
@@ -54,6 +58,10 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         FBPKeyFeedLike         : @YES,
         FBPKeyOLED             : @NO,
         FBPKeyOLEDDividers     : @YES,
+        // Off by default: both hide a whole left-menu section, and a section
+        // whose run cannot be bounded took the rest of the menu with it.
+        FBPKeyHideSidebarUpgrades     : @NO,
+        FBPKeyHideSidebarAlsoFromMeta : @NO,
         FBPKeyDisableHDR       : @NO,
         // Off by default: this unlocks Facebook's paid subscriber UI (and the
         // Meta AI quotas) for preview, so it stays a deliberate opt-in rather
@@ -67,10 +75,17 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         // The diagnostic log is kept across launches by default; everything the
         // tweak does is captured into it, so there are no per-feature log toggles.
         FBPKeyLogsKeep         : @YES,
+        FBPKeyOLEDGreyDiag     : @NO,
         FBPKeyKeychainRebind   : @YES,
         FBPKeyNotifClientSync  : @YES,
         FBPKeyNotifyUpdates    : @YES,
-        FBPKeyAutoClearCache   : @YES,
+        // Off: sweeping on every launch makes a cold start of every start, and
+        // the schedule below covers the same ground without that cost.
+        FBPKeyAutoClearCache   : @NO,
+        // "off", "12" or "24": the UTC clock times an automatic sweep runs at.
+        // A day is enough to keep the caches from growing without throwing
+        // away what the app just prefetched.
+        FBPKeyCacheSchedule    : @"24",
         FBPKeyIntroduced       : @NO,
     };
 }
@@ -81,6 +96,14 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
 
 - (void)setBool:(BOOL)value forKey:(NSString *)key {
     [_defaults setBool:value forKey:key];
+}
+
+- (double)doubleForKey:(NSString *)key {
+    return [_defaults doubleForKey:key];
+}
+
+- (void)setDouble:(double)value forKey:(NSString *)key {
+    [_defaults setDouble:value forKey:key];
 }
 
 - (NSString *)stringForKey:(NSString *)key {
