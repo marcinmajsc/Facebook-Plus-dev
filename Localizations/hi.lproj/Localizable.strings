@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "विज्ञापन, सुझाव और गड़बड़ी हटाएँ";
 "cat.ads.title" = "विज्ञापन और फ़ीड";
-"cat.appearance.summary" = "OLED डार्क मोड और ऐप आइकन";
+"cat.appearance.summary" = "HDR बंद करें · ऐप आइकन · फ़ॉन्ट";
 "cat.appearance.title" = "दिखावट";
 "cat.confirm.summary" = "गलती से होने वाली क्रियाओं से पहले पूछें";
 "cat.confirm.title" = "पुष्टिकरण";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "सर्वे कार्ड हटाएँ";
 "row.nothreads.desc" = "“नए थ्रेड खोजें” कार्ड छुपाता है।";
 "row.nothreads.title" = "Threads प्रचार हटाएँ";
-"row.oled.desc" = "पूरे ऐप को असली काला बनाता है।";
-"row.oled.title" = "OLED डार्क मोड";
-"row.oleddividers.desc" = "OLED मोड में पोस्ट के बीच की हल्की लाइनें रखता है। बंद करने पर पूरी फ़ीड काली हो जाती है।";
-"row.oleddividers.title" = "पोस्ट डिवाइडर दिखाएं";
 "row.plusmode.desc" = "Plus सुविधाएँ अनलॉक करने का तरीका। यदि एक काम न करे, तो दूसरा आज़माएँ।";
 "row.plusmode.direct" = "डायरेक्ट हुक";
 "row.plusmode.title" = "अनलॉक तरीका";

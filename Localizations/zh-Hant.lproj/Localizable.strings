@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "移除廣告、推薦與雜亂內容";
 "cat.ads.title" = "廣告與動態";
-"cat.appearance.summary" = "OLED 深色模式與 App 圖示";
+"cat.appearance.summary" = "關閉 HDR · App 圖示 · 字型";
 "cat.appearance.title" = "外觀";
 "cat.confirm.summary" = "誤觸之前先確認";
 "cat.confirm.title" = "操作確認";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "移除問卷調查";
 "row.nothreads.desc" = "隱藏 Threads 推廣卡片。";
 "row.nothreads.title" = "移除 Threads 推廣";
-"row.oled.desc" = "將整個 App 背景轉為純黑色。";
-"row.oled.title" = "OLED 純黑深色模式";
-"row.oleddividers.desc" = "在 OLED 模式下保留貼文之間的淺色分隔線。關閉則整個動態消息全黑。";
-"row.oleddividers.title" = "顯示貼文分隔線";
 "row.plusmode.desc" = "Plus 功能的解鎖方式。若其中一種無效，請嘗試另一種。";
 "row.plusmode.direct" = "直接掛鉤";
 "row.plusmode.title" = "解鎖方式";

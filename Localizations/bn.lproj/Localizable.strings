@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "বিজ্ঞাপন, সুপারিশ ও অপ্রয়োজনীয় জিনিস সরান";
 "cat.ads.title" = "বিজ্ঞাপন ও ফিড";
-"cat.appearance.summary" = "OLED ডার্ক মোড ও অ্যাপ আইকন";
+"cat.appearance.summary" = "HDR বন্ধ করুন · অ্যাপ আইকন · ফন্ট";
 "cat.appearance.title" = "চেহারা";
 "cat.confirm.summary" = "ভুলবশত কিছু হওয়ার আগে জিজ্ঞাসা";
 "cat.confirm.title" = "নিশ্চিতকরণ";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "সার্ভে কার্ড সরান";
 "row.nothreads.desc" = "“নতুন Threads খুঁজুন” কার্ড লুকায়।";
 "row.nothreads.title" = "Threads প্রোমো সরান";
-"row.oled.desc" = "পুরো অ্যাপকে খাঁটি কালো করে।";
-"row.oled.title" = "OLED ডার্ক মোড";
-"row.oleddividers.desc" = "OLED মোডে পোস্টের মাঝের হালকা লাইনগুলো রাখে। বন্ধ করলে পুরো ফিড কালো হয়।";
-"row.oleddividers.title" = "পোস্ট ডিভাইডার দেখাও";
 "row.plusmode.desc" = "Plus ফিচার কীভাবে আনলক হবে। একটি কাজ না করলে অন্যটি চেষ্টা করুন।";
 "row.plusmode.direct" = "ডিরেক্ট হুক";
 "row.plusmode.title" = "আনলক পদ্ধতি";

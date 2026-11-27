@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Reklamları, önerileri ve karmaşayı kaldır";
 "cat.ads.title" = "Reklamlar ve Akış";
-"cat.appearance.summary" = "OLED karanlık mod ve uygulama simgesi";
+"cat.appearance.summary" = "HDR'yi kapat · Uygulama Simgesi · Yazı Tipi";
 "cat.appearance.title" = "Görünüm";
 "cat.confirm.summary" = "Yanlışlıkla yapılan işlemlerden önce sor";
 "cat.confirm.title" = "Onaylar";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "Anketleri Kaldır";
 "row.nothreads.desc" = "Threads tanıtım kartını gizler.";
 "row.nothreads.title" = "Threads Tanıtımını Kaldır";
-"row.oled.desc" = "Tüm uygulamayı gerçek siyaha çevirir.";
-"row.oled.title" = "OLED Karanlık Mod";
-"row.oleddividers.desc" = "OLED modunda gönderiler arasındaki ince çizgileri korur. Tamamen siyah bir akış için kapatın.";
-"row.oleddividers.title" = "Gönderi ayırıcılarını göster";
 "row.plusmode.desc" = "Plus özelliklerinin açılma yöntemi. Biri çalışmazsa diğerini deneyin.";
 "row.plusmode.direct" = "Doğrudan hook";
 "row.plusmode.title" = "Kilit Açma Yöntemi";

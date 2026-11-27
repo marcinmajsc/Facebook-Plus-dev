@@ -41,9 +41,8 @@ static const CGFloat kFBPSidebarGlyphGap = 12.0;
 static const CGFloat kFBPSidebarDefaultInset = 16.0;
 static const CGFloat kFBPSidebarDefaultHeight = 57.0;
 
-/// The tweak's row, just above log out. The FBP prefix is deliberate: the OLED
-/// sweep and the font replacement both skip FBP-prefixed views, so this row
-/// keeps the colours set here.
+/// The tweak's row, just above log out. The FBP prefix keeps the font
+/// replacement from changing this row's typography.
 @interface FBPSidebarEntryRow : UIControl
 /// Facebook's own glyph inset, measured off a row beside the tweak's.
 @property (nonatomic) CGFloat leadingInset;

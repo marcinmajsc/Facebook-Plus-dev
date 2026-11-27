@@ -47,7 +47,6 @@ FacebookPlus_FILES = \
 	src/Features/Confirmation/FBPConfirmHooks.xm \
 	src/Features/Confirmation/FBPActionConfirm.mm \
 	src/Features/AppChrome/FBPChromeHooks.xm \
-	src/Features/OLED/FBPOLEDHooks.xm \
 	src/Features/HDR/FBPHDRHooks.xm \
 	src/Features/FacebookPlus/FBPPlusHooks.xm \
 	src/Features/Fonts/FBPFontHooks.xm \
@@ -107,7 +106,6 @@ FBP_INCLUDE_DIRS = \
 	src/Features/Language \
 	src/Features/Links \
 	src/Features/Notifications \
-	src/Features/OLED \
 	src/Features/Onboarding \
 	src/Features/Stories \
 	src/Features/Update \

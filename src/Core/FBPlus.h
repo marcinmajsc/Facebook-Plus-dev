@@ -82,8 +82,6 @@ extern NSString *const FBPKeyNoAutoNext;
 extern NSString *const FBPKeyFeedLike;          // Confirm every like (feed + Reels)
 
 // Appearance
-extern NSString *const FBPKeyOLED;              // True-black background in dark mode
-extern NSString *const FBPKeyOLEDDividers;      // Show the faint post separators in OLED mode (off = fully black feed)
 extern NSString *const FBPKeyHideSidebarUpgrades;     // Hide the "Upgrades" row in the left menu
 extern NSString *const FBPKeyHideSidebarAlsoFromMeta; // Hide the "Also from Meta" row in the left menu
 extern NSString *const FBPKeyDisableHDR;        // Force SDR rendering (clamp HDR photos and video)
@@ -99,7 +97,6 @@ extern NSString *const FBPKeyLinksInSafari;     // Open external links in the de
 
 // Diagnostics
 extern NSString *const FBPKeyLogsKeep;          // keep the diagnostic log across launches
-extern NSString *const FBPKeyOLEDGreyDiag;      // log OLED surfaces left grey (FBP_DIAG only)
 // Sideload compatibility
 /// Pins keychain calls to the probed access group. SecRebinds.xm cannot see
 /// this header and reads the raw @c "keychainRebind" key: keep the two in step.

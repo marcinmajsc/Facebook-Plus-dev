@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "إزالة الإعلانات والتوصيات والفوضى";
 "cat.ads.title" = "الإعلانات والأخبار";
-"cat.appearance.summary" = "الوضع الداكن OLED وأيقونة التطبيق";
+"cat.appearance.summary" = "تعطيل HDR · أيقونة التطبيق · الخط";
 "cat.appearance.title" = "المظهر";
 "cat.confirm.summary" = "السؤال قبل الإجراءات غير المقصودة";
 "cat.confirm.title" = "التأكيدات";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "إزالة بطاقات الاستبيان";
 "row.nothreads.desc" = "إخفاء بطاقة “استكشف ثريدز جديدة”.";
 "row.nothreads.title" = "إزالة ترويج Threads";
-"row.oled.desc" = "يجعل التطبيق بأكمله أسود بالكامل.";
-"row.oled.title" = "الوضع الداكن OLED";
-"row.oleddividers.desc" = "يُبقي الخطوط الخفيفة بين المنشورات في وضع OLED. أوقِفها للحصول على خلاصة سوداء بالكامل.";
-"row.oleddividers.title" = "إظهار فواصل المنشورات";
 "row.plusmode.desc" = "طريقة فتح ميزات Plus. إذا لم تنجح إحداها، جرب الأخرى.";
 "row.plusmode.direct" = "ربط مباشر";
 "row.plusmode.title" = "طريقة الفتح";

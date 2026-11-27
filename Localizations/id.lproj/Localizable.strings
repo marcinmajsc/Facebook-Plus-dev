@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Hapus iklan, rekomendasi, dan kekacauan";
 "cat.ads.title" = "Iklan & Beranda";
-"cat.appearance.summary" = "Mode gelap OLED dan ikon aplikasi";
+"cat.appearance.summary" = "Nonaktifkan HDR · Ikon Aplikasi · Jenis Huruf";
 "cat.appearance.title" = "Tampilan";
 "cat.confirm.summary" = "Tanya sebelum tindakan tak sengaja";
 "cat.confirm.title" = "Konfirmasi";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "Hapus Survei";
 "row.nothreads.desc" = "Sembunyikan kartu promo Threads.";
 "row.nothreads.title" = "Hapus Promo Threads";
-"row.oled.desc" = "Membuat seluruh aplikasi benar-benar hitam.";
-"row.oled.title" = "Mode Gelap OLED";
-"row.oleddividers.desc" = "Mempertahankan garis tipis antar postingan di mode OLED. Matikan untuk feed sepenuhnya hitam.";
-"row.oleddividers.title" = "Tampilkan Pembatas Postingan";
 "row.plusmode.desc" = "Metode membuka fitur Plus. Jika salah satu tidak berhasil, coba yang lain.";
 "row.plusmode.direct" = "Hook langsung";
 "row.plusmode.title" = "Metode Buka";

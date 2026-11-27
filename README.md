@@ -26,8 +26,7 @@
     </tr>
   </thead>
   <tbody>
-    <tr><td nowrap rowspan="4">🎨 <b>Appearance</b></td><td>OLED dark mode (true black) that follows your iOS Light / Dark setting, with an option to hide post dividers for a fully black feed</td></tr>
-    <tr><td>Disable HDR: force SDR rendering across all EDR paths, tone-mapping video layers to SDR and disabling HDR image views</td></tr>
+    <tr><td nowrap rowspan="3">🎨 <b>Appearance</b></td><td>Disable HDR: force SDR rendering across all EDR paths, tone-mapping video layers to SDR and disabling HDR image views</td></tr>
     <tr><td>Alternate app icons</td></tr>
     <tr><td>Custom fonts from a bundled or imported <code>.ttf</code>/<code>.otf</code>, with adjustable size</td></tr>
     <tr><td nowrap>🧹 <b>Cache</b></td><td>Scheduled automatic cache cleanup (every 12h, 24h, or off) running safely at startup without breaking feed pagination or deleting user sessions</td></tr>
@@ -226,7 +225,6 @@ certificate lives in **[`FBPNotifyBridge/README.md`](FBPNotifyBridge/README.md)*
 │   │   ├── Language    # UI language override hooks
 │   │   ├── Links       # Open external links in default browser & inbound link bridge
 │   │   ├── Notifications # Client-sync bridge for detailed push on sideloaded builds
-│   │   ├── OLED        # True black dark mode that follows the iOS system appearance
 │   │   ├── Onboarding  # Welcome screen controller
 │   │   ├── Reels       # Cinema mode (hide overlay/tab bar), hide Recommended card & Reels download
 │   │   ├── Sidebar     # Left menu cleaner (hide Upgrades / Also from Meta, add tweak entry)

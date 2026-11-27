@@ -6,7 +6,7 @@
 // iOS Settings pattern, short per screen rather than one long mixed list.
 //
 // The whole panel uses a fixed dark palette (FBPPanelColor / FBPCardColor),
-// pinned regardless of the host app's OLED / dark / light setting.
+// pinned regardless of the host app's dark / light setting.
 
 #import "FBPSettingsController.h"
 #import "FBPPrefs.h"
@@ -873,10 +873,6 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
         @{ kRowTitle : FBPL(@"cat.appearance.title"), kRowDesc : FBPL(@"cat.appearance.summary"),
            kRowIcon : @"magic", kRowCategory : @[
             FBPSection(nil, @[
-                FBPSwitchRow(FBPKeyOLED, FBPL(@"row.oled.title"), FBPL(@"row.oled.desc"), @"moon.fill"),
-                FBPSwitchRow(FBPKeyOLEDDividers, FBPL(@"row.oleddividers.title"), FBPL(@"row.oleddividers.desc"), @"rectangle.split.1x2"),
-            ]),
-            FBPSection(nil, @[
                 FBPSwitchRow(FBPKeyDisableHDR, FBPL(@"row.disablehdr.title"), FBPL(@"row.disablehdr.desc"), @"sun.max"),
             ]),
             FBPSection(nil, @[
@@ -929,10 +925,6 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
                            @"doc.text", nil),
                 FBPSwitchRow(FBPKeyLogsKeep, FBPL(@"row.logskeep.title"),
                              FBPL(@"row.logskeep.desc"), @"tray.and.arrow.down.fill"),
-#if FBP_DIAG
-                FBPSwitchRow(FBPKeyOLEDGreyDiag, FBPL(@"row.oledgreydiag.title"),
-                             FBPL(@"row.oledgreydiag.desc"), @"ladybug.fill"),
-#endif
             ]),
             FBPSection(nil, @[
                 FBPActionRow(kActionLogExport, FBPL(@"row.logexport.title"),

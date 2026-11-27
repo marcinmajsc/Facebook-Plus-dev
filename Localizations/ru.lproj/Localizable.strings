@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Убрать рекламу, рекомендации и лишнее";
 "cat.ads.title" = "Реклама и лента";
-"cat.appearance.summary" = "Тёмный режим OLED и значок приложения";
+"cat.appearance.summary" = "Отключить HDR · Значок приложения · Шрифт";
 "cat.appearance.title" = "Оформление";
 "cat.confirm.summary" = "Спрашивать перед случайными действиями";
 "cat.confirm.title" = "Подтверждения";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "Убрать опросы";
 "row.nothreads.desc" = "Скрывает промо-карточку Threads.";
 "row.nothreads.title" = "Убрать промо Threads";
-"row.oled.desc" = "Делает всё приложение полностью чёрным.";
-"row.oled.title" = "Тёмный режим OLED";
-"row.oleddividers.desc" = "Сохраняет тонкие линии между постами в режиме OLED. Выключите для полностью чёрной ленты.";
-"row.oleddividers.title" = "Показывать разделители постов";
 "row.plusmode.desc" = "Способ разблокировки Plus. Если один не работает, попробуйте другой.";
 "row.plusmode.direct" = "Прямой хук";
 "row.plusmode.title" = "Способ разблокировки";

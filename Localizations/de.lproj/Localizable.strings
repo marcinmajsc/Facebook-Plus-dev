@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Werbung, Empfehlungen und Ballast entfernen";
 "cat.ads.title" = "Werbung & Feed";
-"cat.appearance.summary" = "OLED-Dunkelmodus und App-Symbol";
+"cat.appearance.summary" = "HDR deaktivieren · App-Symbol · Schrift";
 "cat.appearance.title" = "Darstellung";
 "cat.confirm.summary" = "Vor versehentlichen Aktionen nachfragen";
 "cat.confirm.title" = "Bestätigungen";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "Umfragekarten entfernen";
 "row.nothreads.desc" = "Blendet die Threads-Werbekarte aus.";
 "row.nothreads.title" = "Threads-Werbung entfernen";
-"row.oled.desc" = "Macht die gesamte App komplett schwarz.";
-"row.oled.title" = "OLED-Dunkelmodus";
-"row.oleddividers.desc" = "Behält die feinen Linien zwischen Beiträgen im OLED-Modus. Aus für einen komplett schwarzen Feed.";
-"row.oleddividers.title" = "Beitragstrennlinien anzeigen";
 "row.plusmode.desc" = "Art der Plus-Freischaltung. Wenn eine Methode nicht funktioniert, versuche die andere.";
 "row.plusmode.direct" = "Direkter Hook";
 "row.plusmode.title" = "Freischaltmethode";

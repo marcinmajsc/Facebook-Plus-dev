@@ -24,8 +24,7 @@ extern "C" {
 
 extern UIColor *FBPTintColor(void);
 
-/// Fixed dark palette, pinned regardless of the host theme. Views that use
-/// these must be FBP-prefixed so the OLED sweep leaves their colours alone.
+/// Fixed dark palette, pinned regardless of the host theme.
 extern UIColor *FBPPanelColor(void);
 extern UIColor *FBPCardColor(void);
 extern UIColor *FBPIconColor(void);
