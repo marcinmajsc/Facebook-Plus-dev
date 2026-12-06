@@ -28,7 +28,7 @@ static NSString *FBPFontSampleText(void) { return @"Facebook Plus — AaBbGg 012
 
 #pragma mark - Font row cell
 
-/// FBP-prefixed so the OLED sweep leaves its card colour alone. Subtitle style:
+/// Subtitle style:
 /// the font's name on top, a sample line beneath, both drawn in that font.
 @interface FBPFontCell : UITableViewCell
 @end

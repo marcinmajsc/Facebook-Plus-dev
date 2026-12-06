@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "광고, 추천, 잡다한 항목 제거";
 "cat.ads.title" = "광고 및 피드";
-"cat.appearance.summary" = "OLED 다크 모드와 앱 아이콘";
+"cat.appearance.summary" = "HDR 끄기 · 앱 아이콘 · 글꼴";
 "cat.appearance.title" = "화면";
 "cat.confirm.summary" = "실수로 누르기 전에 확인";
 "cat.confirm.title" = "동작 확인";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "설문 카드 제거";
 "row.nothreads.desc" = "Threads 프로모션 카드를 숨깁니다.";
 "row.nothreads.title" = "스레드 홍보 제거";
-"row.oled.desc" = "앱 전체를 완전한 검은색으로 만듭니다.";
-"row.oled.title" = "OLED 다크 모드";
-"row.oleddividers.desc" = "OLED 모드에서 게시물 사이의 옅은 선을 유지합니다. 끄면 피드가 완전히 검게 됩니다.";
-"row.oleddividers.title" = "게시물 구분선 표시";
 "row.plusmode.desc" = "Plus 기능 잠금 해제 방식입니다. 하나가 작동하지 않으면 다른 방식을 시도해 보세요.";
 "row.plusmode.direct" = "직접 후크";
 "row.plusmode.title" = "잠금 해제 방식";

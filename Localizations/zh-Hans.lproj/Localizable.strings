@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "移除广告、推荐和杂乱内容";
 "cat.ads.title" = "广告与动态";
-"cat.appearance.summary" = "OLED 深色模式与应用图标";
+"cat.appearance.summary" = "关闭 HDR · 应用图标 · 字体";
 "cat.appearance.title" = "外观";
 "cat.confirm.summary" = "误触之前先确认";
 "cat.confirm.title" = "操作确认";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "移除调查问卷";
 "row.nothreads.desc" = "隐藏 Threads 推广卡片。";
 "row.nothreads.title" = "移除 Threads 推广";
-"row.oled.desc" = "将整个应用变为纯黑。";
-"row.oled.title" = "OLED 深色模式";
-"row.oleddividers.desc" = "在 OLED 模式下保留帖子之间的浅色分隔线。关闭则整个信息流全黑。";
-"row.oleddividers.title" = "显示帖子分隔线";
 "row.plusmode.desc" = "Plus 功能的解锁方式。若一种无效，请尝试另一种。";
 "row.plusmode.direct" = "直接挂钩";
 "row.plusmode.title" = "解锁方式";

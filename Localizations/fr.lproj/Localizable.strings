@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Supprimer pubs, recommandations et fouillis";
 "cat.ads.title" = "Publicités et fil";
-"cat.appearance.summary" = "Mode sombre OLED et icône de l’app";
+"cat.appearance.summary" = "Désactiver le HDR · Icône de l’app · Police";
 "cat.appearance.title" = "Apparence";
 "cat.confirm.summary" = "Demander avant une action accidentelle";
 "cat.confirm.title" = "Confirmations";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "Supprimer les sondages";
 "row.nothreads.desc" = "Masque la carte promotionnelle Threads.";
 "row.nothreads.title" = "Supprimer la promo Threads";
-"row.oled.desc" = "Rend toute l’app vraiment noire.";
-"row.oled.title" = "Mode sombre OLED";
-"row.oleddividers.desc" = "Garde les fines lignes entre les publications en mode OLED. Désactivez pour un fil entièrement noir.";
-"row.oleddividers.title" = "Afficher les séparateurs de publications";
 "row.plusmode.desc" = "Mode de déverrouillage de Plus. Si l'un ne fonctionne pas, essayez l'autre.";
 "row.plusmode.direct" = "Hook direct";
 "row.plusmode.title" = "Méthode de déblocage";

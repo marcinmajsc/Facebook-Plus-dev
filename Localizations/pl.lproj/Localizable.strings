@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Usuń reklamy, rekomendacje i bałagan";
 "cat.ads.title" = "Reklamy i aktualności";
-"cat.appearance.summary" = "Tryb ciemny OLED i ikona aplikacji";
+"cat.appearance.summary" = "Wyłącz HDR · Ikona aplikacji · Czcionka";
 "cat.appearance.title" = "Wygląd";
 "cat.confirm.summary" = "Pytaj przed przypadkowymi akcjami";
 "cat.confirm.title" = "Potwierdzenia";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "Usuń ankiety";
 "row.nothreads.desc" = "Ukrywa kartę promocyjną Threads.";
 "row.nothreads.title" = "Usuń promocję Threads";
-"row.oled.desc" = "Ustawia prawdziwą czerń w całej aplikacji.";
-"row.oled.title" = "Tryb ciemny OLED";
-"row.oleddividers.desc" = "Zachowuje cienkie linie między postami w trybie OLED. Wyłącz, aby uzyskać całkowicie czarny kanał.";
-"row.oleddividers.title" = "Pokaż separatory postów";
 "row.plusmode.desc" = "Sposób odblokowania funkcji Plus. Jeśli jeden nie działa, wypróbuj drugi.";
 "row.plusmode.direct" = "Bezpośredni hook";
 "row.plusmode.title" = "Metoda odblokowania";

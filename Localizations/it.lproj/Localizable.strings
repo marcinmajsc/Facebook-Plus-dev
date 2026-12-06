@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Rimuovi inserzioni, consigliati e disordine";
 "cat.ads.title" = "Inserzioni e feed";
-"cat.appearance.summary" = "Modalità scura OLED e icona dell’app";
+"cat.appearance.summary" = "Disattiva HDR · Icona dell’app · Carattere";
 "cat.appearance.title" = "Aspetto";
 "cat.confirm.summary" = "Chiedi prima di azioni accidentali";
 "cat.confirm.title" = "Conferme";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "Rimuovi i sondaggi";
 "row.nothreads.desc" = "Nasconde la scheda promozionale di Threads.";
 "row.nothreads.title" = "Rimuovi la promo di Threads";
-"row.oled.desc" = "Rende tutta l’app completamente nera.";
-"row.oled.title" = "Modalità scura OLED";
-"row.oleddividers.desc" = "Mantiene le linee sottili tra i post in modalità OLED. Disattiva per un feed completamente nero.";
-"row.oleddividers.title" = "Mostra separatori dei post";
 "row.plusmode.desc" = "Metodo di sblocco delle funzioni Plus. Se uno non funziona, prova l'altro.";
 "row.plusmode.direct" = "Hook diretto";
 "row.plusmode.title" = "Metodo di sblocco";

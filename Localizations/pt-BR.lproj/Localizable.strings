@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Remover anúncios, recomendações e bagunça";
 "cat.ads.title" = "Anúncios e feed";
-"cat.appearance.summary" = "Modo escuro OLED e ícone do app";
+"cat.appearance.summary" = "Desativar HDR · Ícone do app · Fonte";
 "cat.appearance.title" = "Aparência";
 "cat.confirm.summary" = "Perguntar antes de ações acidentais";
 "cat.confirm.title" = "Confirmações";
@@ -226,10 +226,6 @@
 "row.nosurveys.title" = "Remover enquetes";
 "row.nothreads.desc" = "Oculta o cartão promocional do Threads.";
 "row.nothreads.title" = "Remover a promoção do Threads";
-"row.oled.desc" = "Deixa o app todo preto de verdade.";
-"row.oled.title" = "Modo escuro OLED";
-"row.oleddividers.desc" = "Mantém as linhas tênues entre posts no modo OLED. Desative para um feed totalmente preto.";
-"row.oleddividers.title" = "Mostrar divisórias de posts";
 "row.plusmode.desc" = "Modo de desbloqueio do Plus. Se um não funcionar, tente o outro.";
 "row.plusmode.direct" = "Hook direto";
 "row.plusmode.title" = "Método de desbloqueio";

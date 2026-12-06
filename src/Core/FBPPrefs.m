@@ -56,8 +56,6 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         FBPKeyAnonymousStories : @YES,
         FBPKeyNoAutoNext       : @YES,
         FBPKeyFeedLike         : @YES,
-        FBPKeyOLED             : @NO,
-        FBPKeyOLEDDividers     : @YES,
         // Off by default: both hide a whole left-menu section, and a section
         // whose run cannot be bounded took the rest of the menu with it.
         FBPKeyHideSidebarUpgrades     : @NO,
@@ -76,7 +74,6 @@ static NSString *const kSuiteName = @"com.shajon.fbplus";
         // The diagnostic log is kept across launches by default; everything the
         // tweak does is captured into it, so there are no per-feature log toggles.
         FBPKeyLogsKeep         : @YES,
-        FBPKeyOLEDGreyDiag     : @NO,
         FBPKeyKeychainRebind   : @YES,
         FBPKeyNotifClientSync  : @YES,
         FBPKeyNotifyUpdates    : @YES,

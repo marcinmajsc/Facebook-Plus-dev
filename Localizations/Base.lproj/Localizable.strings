@@ -11,7 +11,7 @@
 
 "cat.ads.summary" = "Remove ads, recommendations and clutter";
 "cat.ads.title" = "Ads & Feed";
-"cat.appearance.summary" = "OLED dark mode and app icon";
+"cat.appearance.summary" = "Disable HDR · App Icon · Font";
 "cat.appearance.title" = "Appearance";
 "cat.confirm.summary" = "Ask before accidental actions";
 "cat.confirm.title" = "Confirmations";

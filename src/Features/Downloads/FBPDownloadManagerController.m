@@ -128,8 +128,7 @@ static void FBPDownloadLoadAssetThumbnail(NSString *assetIdentifier,
 
 #pragma mark - Row
 
-/// FBP-prefixed so the OLED sweep leaves its card colour alone, like every other
-/// cell the tweak draws.
+/// Download job cell, styled to match the tweak’s settings.
 @interface FBPDownloadJobCell : UITableViewCell
 @property (nonatomic, strong) UIImageView *thumbView;
 @property (nonatomic, strong) UIImageView *placeholderView;

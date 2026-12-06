@@ -116,26 +116,9 @@ NS_ASSUME_NONNULL_BEGIN
 @interface FBWebViewController : UIViewController
 @end
 
-#pragma mark - OLED targets
-// Containers whose background fills the screen. Each is hooked only when
-// present, so a build that renames one loses only that surface.
-
-@interface FBTabBar : UIView
-@end
-
-@interface FBTabBarAndContentView : UIView
-@end
-
-@interface FBTopBarAndContentView : UIView
-@end
+#pragma mark - App chrome targets
 
 @interface FBMovableNavigationBarView : UIView
-@end
-
-@interface FBNewsFeedView : UIView
-@end
-
-@interface FBNewsFeedCollectionView : UICollectionView
 @end
 
 #pragma mark - Left menu (ComponentKit rendering)
