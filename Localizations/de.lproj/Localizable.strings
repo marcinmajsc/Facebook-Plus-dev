@@ -125,7 +125,6 @@
 
 
 "footer.confirm" = "Vor der Aktion erscheint eine Nachfrage. Mit „Abbrechen“ wird sie gestoppt.";
-"footer.feedClutter" = "Blendet die Bereiche „Personen, die du vielleicht kennst / Gruppen, denen du beitreten solltest / Für dich“ aus.";
 "footer.metaplus" = "Nur Vorschau. Serverbasierte Funktionen funktionieren nicht.";
 "footer.plusmode" = "Direkt erzwingt die Funktionen sofort.\nTestphase simuliert eine aktive Testphase in der App.";
 
@@ -153,6 +152,8 @@
 "reset.title" = "Alle Einstellungen zurücksetzen";
 
 
+"row.allcomments.desc" = "Öffnet die Kommentare eines Beitrags mit „Alle Kommentare“ statt „Relevanteste“, sodass nichts herausgefiltert wird.";
+"row.allcomments.title" = "Standardmäßig alle Kommentare zeigen";
 "row.anonstories.desc" = "Storys ansehen, ohne eine Lesebestätigung zu senden.";
 "row.anonstories.title" = "Storys anonym ansehen";
 "row.appicon.desc" = "Ein alternatives App-Symbol wählen.";
@@ -188,6 +189,8 @@
 "row.feedlike.title" = "„Gefällt mir“ bestätigen";
 "row.fonts.desc" = "Ändert die Textschrift der App.";
 "row.fonts.title" = "Schrift";
+"row.glasstabbar.desc" = "Ersetzt die undurchsichtige Kapsel hinter der Tab-Leiste durch das matte Glas von iOS 26. Ältere Versionen behalten die undurchsichtige Leiste.";
+"row.glasstabbar.title" = "Liquid Glass Tab-Leiste";
 "row.hidesidebaralsometa.title" = "„Auch von Meta“ ausblenden";
 "row.hidesidebarupgrades.title" = "Upgrades ausblenden";
 "row.language.title" = "Sprache";
@@ -215,8 +218,14 @@
 "row.norecs.desc" = "Blendet algorithmisch vorgeschlagene Beiträge aus.";
 "row.norecs.title" = "Empfehlungen entfernen";
 "row.noreels.title" = "Reels aus dem Feed entfernen";
+"row.noreelscards.desc" = "Blendet die bildschirmfüllenden Karten zwischen Reels aus: Freundschaftsanfragen, Vorschläge, Marketplace und Spiele.";
+"row.noreelscards.title" = "Reels-Karten entfernen";
+"row.noreelsfollow.desc" = "Blendet den Folgen-Button neben dem Namen des Reel-Autors aus.";
+"row.noreelsfollow.title" = "Folgen-Button entfernen";
 "row.noreelsrecommended.desc" = "Blendet die Vollbildkarte „Empfohlen“ zwischen Reels aus.";
 "row.noreelsrecommended.title" = "Reels-Empfehlungskarte entfernen";
+"row.noreelssearchbar.desc" = "Blendet die Suchvorschlagsleiste unter der Beschreibung eines Reels aus.";
+"row.noreelssearchbar.title" = "Reels-Suchleiste entfernen";
 "row.nostories.desc" = "Blendet einzelne Story-Karten und Empfehlungen aus dem Feed aus.";
 "row.nostories.title" = "Storys aus dem Feed entfernen";
 "row.nostorypymk.desc" = "Entfernt „Personen, die du vielleicht kennst“ aus der Story-Leiste.";
@@ -237,6 +246,10 @@
 
 
 "save.photos.denied" = "Facebook Plus braucht die Erlaubnis, zu Fotos hinzuzufügen. Aktiviere sie in den Einstellungen.";
+
+
+"search.empty" = "Dazu passt nichts.";
+"search.placeholder" = "Einstellungen durchsuchen";
 
 
 "toast.cacheCleared" = "Cache geleert";

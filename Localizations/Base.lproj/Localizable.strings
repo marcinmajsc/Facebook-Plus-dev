@@ -125,7 +125,6 @@
 
 
 "footer.confirm" = "A prompt appears before the action goes through. Cancel stops it.";
-"footer.feedClutter" = "Hides the “you may know / should join / for you” units.";
 "footer.metaplus" = "Preview only. Server-side features will not work.";
 "footer.plusmode" = "Direct forces the features on outright.\nTrial makes the app simulate an active trial.";
 
@@ -153,6 +152,8 @@
 "reset.title" = "Reset All Settings";
 
 
+"row.allcomments.desc" = "Opens a post's comments on All comments instead of Most relevant, so nothing is filtered out.";
+"row.allcomments.title" = "Show All Comments by Default";
 "row.anonstories.desc" = "View stories without sending a read receipt.";
 "row.anonstories.title" = "Watch Stories Anonymously";
 "row.appicon.desc" = "Choose an alternate app icon.";
@@ -215,8 +216,14 @@
 "row.norecs.desc" = "Hides algorithmically suggested posts.";
 "row.norecs.title" = "Remove Recommendations";
 "row.noreels.title" = "Remove Reels from Feed";
+"row.noreelscards.desc" = "Hides the full page cards between reels: friend requests, suggestions, marketplace and games.";
+"row.noreelscards.title" = "Remove Reels Cards";
+"row.noreelsfollow.desc" = "Hides the Follow pill beside a reel author's name.";
+"row.noreelsfollow.title" = "Remove Follow Button";
 "row.noreelsrecommended.desc" = "Hides the full-screen “Recommended” card shown between Reels.";
 "row.noreelsrecommended.title" = "Remove Reels Recommended Card";
+"row.noreelssearchbar.desc" = "Hides the search suggestion bar under a reel's description.";
+"row.noreelssearchbar.title" = "Remove Reels Search Bar";
 "row.nostories.desc" = "Hides inline story cards and ephemeral story recommendations from the feed.";
 "row.nostories.title" = "Remove Stories from Feed";
 "row.nostorypymk.desc" = "Removes “people you may know” from the story tray.";
@@ -226,6 +233,8 @@
 "row.nosurveys.title" = "Remove Survey Prompts";
 "row.nothreads.desc" = "Hides the “discover new threads” card.";
 "row.nothreads.title" = "Remove Threads Promo";
+"search.empty" = "Nothing matches that.";
+"search.placeholder" = "Search settings";
 "row.glasstabbar.desc" = "Replaces the solid pill behind the tab bar with the frosted glass iOS 26 draws. Older versions keep the solid bar.";
 "row.glasstabbar.title" = "Liquid Glass Tab Bar";
 "row.plusmode.desc" = "How the Plus features are unlocked. If one does not work, try the other.";

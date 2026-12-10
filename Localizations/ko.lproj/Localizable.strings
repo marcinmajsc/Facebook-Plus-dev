@@ -125,7 +125,6 @@
 
 
 "footer.confirm" = "동작이 실행되기 전에 확인 창이 표시됩니다. 취소하면 중단됩니다.";
-"footer.feedClutter" = "피드에서 “알 수도 있는 사람 / 가입할 만한 그룹 / 추천” 섹션을 숨깁니다.";
 "footer.metaplus" = "미리보기 전용입니다. 서버 측 기능은 작동하지 않습니다.";
 "footer.plusmode" = "다이렉트는 기능을 즉시 강제로 활성화합니다.\n체험판은 앱에서 활성 체험판 상태를 시뮬레이션합니다.";
 
@@ -153,6 +152,8 @@
 "reset.title" = "모든 설정 초기화";
 
 
+"row.allcomments.desc" = "게시물의 댓글을 ‘관련성 높은 순’ 대신 ‘모든 댓글’로 열어 아무것도 걸러내지 않습니다.";
+"row.allcomments.title" = "기본적으로 모든 댓글 표시";
 "row.anonstories.desc" = "읽음 표시를 보내지 않고 스토리를 봅니다.";
 "row.anonstories.title" = "스토리 익명으로 보기";
 "row.appicon.desc" = "다른 앱 아이콘을 선택합니다.";
@@ -188,6 +189,8 @@
 "row.feedlike.title" = "좋아요 확인";
 "row.fonts.desc" = "앱의 텍스트 글꼴을 바꿉니다.";
 "row.fonts.title" = "글꼴";
+"row.glasstabbar.desc" = "탭 바 뒤의 불투명한 알약 모양을 iOS 26이 그리는 서리 유리로 바꿉니다. 이전 버전에서는 불투명한 바가 그대로 유지됩니다.";
+"row.glasstabbar.title" = "Liquid Glass 탭 바";
 "row.hidesidebaralsometa.title" = "“Meta의 기타 제품” 숨기기";
 "row.hidesidebarupgrades.title" = "업그레이드 숨기기";
 "row.language.title" = "언어";
@@ -215,8 +218,14 @@
 "row.norecs.desc" = "알고리즘이 추천한 게시물을 숨깁니다.";
 "row.norecs.title" = "추천 게시물 제거";
 "row.noreels.title" = "피드에서 릴스 제거";
+"row.noreelscards.desc" = "릴 사이에 나오는 전체 화면 카드를 숨깁니다: 친구 요청, 추천, 마켓플레이스, 게임.";
+"row.noreelscards.title" = "Reels 카드 제거";
+"row.noreelsfollow.desc" = "릴 작성자 이름 옆의 팔로우 버튼을 숨깁니다.";
+"row.noreelsfollow.title" = "팔로우 버튼 제거";
 "row.noreelsrecommended.desc" = "릴스 사이에 표시되는 전체 화면 “추천” 카드를 숨깁니다.";
 "row.noreelsrecommended.title" = "Reels 추천 카드 제거";
+"row.noreelssearchbar.desc" = "릴 설명 아래에 나오는 검색 추천 바를 숨깁니다.";
+"row.noreelssearchbar.title" = "Reels 검색 바 제거";
 "row.nostories.desc" = "피드의 개별 스토리 카드 및 추천 스토리를 숨깁니다.";
 "row.nostories.title" = "피드에서 스토리 제거";
 "row.nostorypymk.desc" = "스토리 트레이에서 “알 수도 있는 사람”을 제거합니다.";
@@ -237,6 +246,10 @@
 
 
 "save.photos.denied" = "사진에 추가하려면 Facebook Plus 권한이 필요합니다. 설정에서 켜 주세요.";
+
+
+"search.empty" = "일치하는 항목이 없습니다.";
+"search.placeholder" = "설정 검색";
 
 
 "toast.cacheCleared" = "캐시를 지웠습니다";

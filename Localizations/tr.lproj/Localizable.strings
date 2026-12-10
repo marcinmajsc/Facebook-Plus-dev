@@ -125,7 +125,6 @@
 
 
 "footer.confirm" = "İşlem gerçekleşmeden önce bir onay çıkar. İptal onu durdurur.";
-"footer.feedClutter" = "Akıştaki “Tanıyor Olabileceğin Kişiler / Katılabileceğin Gruplar / Senin İçin” kısımlarını gizler.";
 "footer.metaplus" = "Yalnızca önizleme. Sunucu taraflı özellikler çalışmayacaktır.";
 "footer.plusmode" = "Doğrudan modu özellikleri anında zorlayarak açar.\nDeneme modu uygulamada aktif bir deneme süresi simüle eder.";
 
@@ -153,6 +152,8 @@
 "reset.title" = "Tüm Ayarları Sıfırla";
 
 
+"row.allcomments.desc" = "Bir gönderinin yorumlarını “En alakalı” yerine “Tüm yorumlar” ile açar, hiçbiri filtrelenmez.";
+"row.allcomments.title" = "Varsayılan olarak tüm yorumları göster";
 "row.anonstories.desc" = "Okundu bilgisi göndermeden hikâyeleri izle.";
 "row.anonstories.title" = "Hikâyeleri Anonim İzle";
 "row.appicon.desc" = "Alternatif bir uygulama simgesi seç.";
@@ -188,6 +189,8 @@
 "row.feedlike.title" = "Beğenileri Onayla";
 "row.fonts.desc" = "Uygulamanın metin yazı tipini değiştirir.";
 "row.fonts.title" = "Yazı Tipi";
+"row.glasstabbar.desc" = "Sekme çubuğunun arkasındaki opak kapsülü, iOS 26'nın çizdiği buzlu camla değiştirir. Daha eski sürümlerde opak çubuk kalır.";
+"row.glasstabbar.title" = "Liquid Glass Sekme Çubuğu";
 "row.hidesidebaralsometa.title" = "“Meta'dan Diğer Ürünler”i Gizle";
 "row.hidesidebarupgrades.title" = "Yükseltmeleri Gizle";
 "row.language.title" = "Dil";
@@ -215,8 +218,14 @@
 "row.norecs.desc" = "Algoritmanın önerdiği gönderileri gizler.";
 "row.norecs.title" = "Önerileri Kaldır";
 "row.noreels.title" = "Akıştan Reels'ı Kaldır";
+"row.noreelscards.desc" = "Reel'ler arasına giren tam ekran kartları gizler: arkadaşlık istekleri, öneriler, Pazar Yeri ve oyunlar.";
+"row.noreelscards.title" = "Reels Kartlarını Kaldır";
+"row.noreelsfollow.desc" = "Reel sahibinin adının yanındaki Takip Et düğmesini gizler.";
+"row.noreelsfollow.title" = "Takip Et Düğmesini Kaldır";
 "row.noreelsrecommended.desc" = "Reels videoları arasında gösterilen tam ekran “Önerilen” kartını gizler.";
 "row.noreelsrecommended.title" = "Reels önerilen kartını kaldır";
+"row.noreelssearchbar.desc" = "Bir reel'in açıklamasının altındaki arama önerisi çubuğunu gizler.";
+"row.noreelssearchbar.title" = "Reels Arama Çubuğunu Kaldır";
 "row.nostories.desc" = "Akıştaki tekil hikâye kartlarını ve önerileri gizler.";
 "row.nostories.title" = "Akıştan Hikâyeleri Kaldır";
 "row.nostorypymk.desc" = "Hikaye çubuğundan “Tanıyor olabileceğin kişiler” kısmını kaldırır.";
@@ -237,6 +246,10 @@
 
 
 "save.photos.denied" = "Facebook Plus’ın Fotoğraflar’a ekleme izni gerekiyor. Ayarlar’dan açın.";
+
+
+"search.empty" = "Eşleşen bir şey yok.";
+"search.placeholder" = "Ayarlarda ara";
 
 
 "toast.cacheCleared" = "Önbellek temizlendi";

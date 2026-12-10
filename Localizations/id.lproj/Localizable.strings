@@ -125,7 +125,6 @@
 
 
 "footer.confirm" = "Konfirmasi muncul sebelum tindakan dijalankan. Batal menghentikannya.";
-"footer.feedClutter" = "Sembunyikan bagian “orang yang mungkin Anda kenal / grup yang disarankan / untuk Anda” dari beranda.";
 "footer.metaplus" = "Hanya pratinjau. Fitur sisi server tidak akan berfungsi.";
 "footer.plusmode" = "Langsung mengaktifkan fitur secara langsung.\nUji Coba membuat aplikasi mensimulasikan uji coba aktif.";
 
@@ -153,6 +152,8 @@
 "reset.title" = "Setel Ulang Semua Pengaturan";
 
 
+"row.allcomments.desc" = "Membuka komentar kiriman dengan “Semua komentar”, bukan “Paling relevan”, sehingga tidak ada yang tersaring.";
+"row.allcomments.title" = "Tampilkan semua komentar secara default";
 "row.anonstories.desc" = "Lihat story tanpa mengirim tanda telah dibaca.";
 "row.anonstories.title" = "Lihat Story secara Anonim";
 "row.appicon.desc" = "Pilih ikon aplikasi alternatif.";
@@ -188,6 +189,8 @@
 "row.feedlike.title" = "Konfirmasi Suka";
 "row.fonts.desc" = "Ubah font teks aplikasi.";
 "row.fonts.title" = "Jenis Huruf";
+"row.glasstabbar.desc" = "Mengganti pil pekat di belakang bilah tab dengan kaca beku yang digambar iOS 26. Versi lama tetap memakai bilah pekat.";
+"row.glasstabbar.title" = "Bilah Tab Liquid Glass";
 "row.hidesidebaralsometa.title" = "Sembunyikan “Juga dari Meta”";
 "row.hidesidebarupgrades.title" = "Sembunyikan Peningkatan";
 "row.language.title" = "Bahasa";
@@ -215,8 +218,14 @@
 "row.norecs.desc" = "Menyembunyikan postingan yang disarankan algoritma.";
 "row.norecs.title" = "Hapus Rekomendasi";
 "row.noreels.title" = "Hapus Reels dari Feed";
+"row.noreelscards.desc" = "Menyembunyikan kartu satu layar penuh di antara reel: permintaan pertemanan, saran, Marketplace, dan game.";
+"row.noreelscards.title" = "Hapus Kartu Reels";
+"row.noreelsfollow.desc" = "Menyembunyikan tombol Ikuti di samping nama pembuat reel.";
+"row.noreelsfollow.title" = "Hapus Tombol Ikuti";
 "row.noreelsrecommended.desc" = "Sembunyikan kartu layar penuh “Direkomendasikan” di antara Reels.";
 "row.noreelsrecommended.title" = "Hapus kartu Rekomendasi Reels";
+"row.noreelssearchbar.desc" = "Menyembunyikan bilah saran pencarian di bawah deskripsi reel.";
+"row.noreelssearchbar.title" = "Hapus Bilah Pencarian Reels";
 "row.nostories.desc" = "Menyembunyikan kartu story tunggal dan rekomendasi dari feed.";
 "row.nostories.title" = "Hapus Story dari Feed";
 "row.nostorypymk.desc" = "Hapus “orang yang mungkin Anda kenal” dari deretan cerita.";
@@ -237,6 +246,10 @@
 
 
 "save.photos.denied" = "Facebook Plus perlu izin untuk menambah ke Foto. Aktifkan di Pengaturan.";
+
+
+"search.empty" = "Tidak ada yang cocok.";
+"search.placeholder" = "Cari pengaturan";
 
 
 "toast.cacheCleared" = "Cache dibersihkan";

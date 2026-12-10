@@ -125,7 +125,6 @@
 
 
 "footer.confirm" = "কাজটি হওয়ার আগে একটি নিশ্চিতকরণ দেখায়। বাতিল করলে থেমে যায়।";
-"footer.feedClutter" = "ফিডের “আপনি চিনতে পারেন / যে গ্রুপে যোগ দিতে পারেন / আপনার জন্য” অংশগুলি লুকায়।";
 "footer.metaplus" = "শুধুমাত্র প্রিভিউ। সার্ভার-নির্ভর ফিচারগুলো কাজ করবে না।";
 "footer.plusmode" = "ডিরেক্ট সরাসরি ফিচার চালু করে।\nট্রায়াল অ্যাপে একটি সক্রিয় ট্রায়াল সিমুলেট করে।";
 
@@ -153,6 +152,8 @@
 "reset.title" = "সব সেটিং রিসেট করুন";
 
 
+"row.allcomments.desc" = "পোস্টের মন্তব্য ‘সবচেয়ে প্রাসঙ্গিক’ নয়, ‘সব মন্তব্য’ দিয়ে খোলে, তাই কোনো মন্তব্য বাদ পড়ে না।";
+"row.allcomments.title" = "ডিফল্টে সব মন্তব্য দেখান";
 "row.anonstories.desc" = "পড়ার রসিদ না পাঠিয়ে স্টোরি দেখুন।";
 "row.anonstories.title" = "স্টোরি বেনামে দেখুন";
 "row.appicon.desc" = "বিকল্প একটি অ্যাপ আইকন বেছে নিন।";
@@ -188,6 +189,8 @@
 "row.feedlike.title" = "লাইক নিশ্চিত করুন";
 "row.fonts.desc" = "অ্যাপের লেখার ফন্ট পরিবর্তন করুন।";
 "row.fonts.title" = "ফন্ট";
+"row.glasstabbar.desc" = "ট্যাব বারের পেছনের শক্ত পিলের বদলে iOS 26-এর ফ্রস্টেড গ্লাস আঁকে। পুরনো সংস্করণে শক্ত বারই থাকে।";
+"row.glasstabbar.title" = "Liquid Glass ট্যাব বার";
 "row.hidesidebaralsometa.title" = "Also from Meta লুকান";
 "row.hidesidebarupgrades.title" = "আপগ্রেড লুকান";
 "row.language.title" = "ভাষা";
@@ -215,8 +218,14 @@
 "row.norecs.desc" = "অ্যালগরিদমে সাজেস্ট করা পোস্ট লুকায়।";
 "row.norecs.title" = "সুপারিশ সরান";
 "row.noreels.title" = "ফিড থেকে Reels সরান";
+"row.noreelscards.desc" = "রিলের মাঝে আসা পুরো পর্দার কার্ডগুলো লুকায়: ফ্রেন্ড রিকোয়েস্ট, সাজেশন, মার্কেটপ্লেস আর গেম।";
+"row.noreelscards.title" = "Reels-এর কার্ড সরান";
+"row.noreelsfollow.desc" = "রিলের লেখকের নামের পাশের ফলো বোতামটি লুকায়।";
+"row.noreelsfollow.title" = "ফলো বোতাম সরান";
 "row.noreelsrecommended.desc" = "Reels-এর মাঝে দেখানো ফুল-স্ক্রিন “সুপারিশকৃত” কার্ড লুকায়।";
 "row.noreelsrecommended.title" = "Reels-এর Recommended কার্ড সরান";
+"row.noreelssearchbar.desc" = "রিলের বর্ণনার নিচের সার্চ সাজেশন বারটি লুকায়।";
+"row.noreelssearchbar.title" = "Reels-এর সার্চ বার সরান";
 "row.nostories.desc" = "ফিড স্ক্রোল করার সময় আসা ইনলাইন স্টোরি কার্ড এবং সুপারিশগুলি লুকায়।";
 "row.nostories.title" = "ফিড থেকে স্টোরি সরান";
 "row.nostorypymk.desc" = "স্টোরি ট্রে থেকে “পরিচিত ব্যক্তিরা” অংশটি সরান।";
@@ -237,6 +246,10 @@
 
 
 "save.photos.denied" = "Photos-এ যোগ করতে Facebook Plus-এর অনুমতি দরকার। Settings থেকে চালু করুন।";
+
+
+"search.empty" = "এর সাথে কিছু মেলেনি।";
+"search.placeholder" = "সেটিং খুঁজুন";
 
 
 "toast.cacheCleared" = "ক্যাশ পরিষ্কার হয়েছে";

@@ -125,7 +125,6 @@
 
 
 "footer.confirm" = "操作送出前會先跳出確認，點「取消」即可中止。";
-"footer.feedClutter" = "隱藏動態中的「你可能認識的人 / 推薦加入的社團 / 為你推薦」等區塊。";
 "footer.metaplus" = "僅供預覽，伺服器端功能將無法使用。";
 "footer.plusmode" = "直接掛鉤會直接強制開啟功能。\n試用模式會讓應用程式模擬處於有效試用期。";
 
@@ -153,6 +152,8 @@
 "reset.title" = "重設所有設定";
 
 
+"row.allcomments.desc" = "開啟貼文留言時使用「所有留言」而非「最相關」，不過濾任何留言。";
+"row.allcomments.title" = "預設顯示所有留言";
 "row.anonstories.desc" = "觀看限時動態時不傳送已讀回條。";
 "row.anonstories.title" = "匿名觀看限時動態";
 "row.appicon.desc" = "選擇替換的 App 圖示。";
@@ -188,6 +189,8 @@
 "row.feedlike.title" = "確認按讚";
 "row.fonts.desc" = "更改 App 的文字字型。";
 "row.fonts.title" = "字型";
+"row.glasstabbar.desc" = "將標籤列背後的實色膠囊換成 iOS 26 繪製的霧面玻璃。較舊的版本仍使用實色標籤列。";
+"row.glasstabbar.title" = "Liquid Glass 標籤列";
 "row.hidesidebaralsometa.title" = "隱藏「Meta 的其他產品」";
 "row.hidesidebarupgrades.title" = "隱藏升級提示";
 "row.language.title" = "語言";
@@ -215,8 +218,14 @@
 "row.norecs.desc" = "隱藏演算法推薦的貼文。";
 "row.norecs.title" = "移除推薦貼文";
 "row.noreels.title" = "從動態消息中移除 Reels";
+"row.noreelscards.desc" = "隱藏 Reel 之間的整頁卡片：交友邀請、推薦、Marketplace 和遊戲。";
+"row.noreelscards.title" = "移除 Reels 卡片";
+"row.noreelsfollow.desc" = "隱藏 Reel 作者名字旁邊的追蹤按鈕。";
+"row.noreelsfollow.title" = "移除追蹤按鈕";
 "row.noreelsrecommended.desc" = "隱藏 Reels 之間顯示的全螢幕「推薦」卡片。";
 "row.noreelsrecommended.title" = "移除 Reels 推薦卡片";
+"row.noreelssearchbar.desc" = "隱藏 Reel 說明下方的搜尋建議列。";
+"row.noreelssearchbar.title" = "移除 Reels 搜尋列";
 "row.nostories.desc" = "隱藏動態消息中的單則限時動態卡片與推薦。";
 "row.nostories.title" = "從動態消息中移除限時動態";
 "row.nostorypymk.desc" = "從限時動態列中移除「你可能認識的人」。";
@@ -237,6 +246,10 @@
 
 
 "save.photos.denied" = "Facebook Plus 需要權限才能加入「照片」。請在「設定」中開啟。";
+
+
+"search.empty" = "沒有符合的結果。";
+"search.placeholder" = "搜尋設定";
 
 
 "toast.cacheCleared" = "已清除快取";

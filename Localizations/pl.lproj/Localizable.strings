@@ -125,7 +125,6 @@
 
 
 "footer.confirm" = "Przed wykonaniem akcji pojawia się pytanie. Anuluj ją zatrzymuje.";
-"footer.feedClutter" = "Ukrywa sekcje „Osoby, które możesz znać / Grupy, do których warto dołączyć / Dla Ciebie” w aktualnościach.";
 "footer.metaplus" = "Tylko podgląd. Funkcje wymagające serwera nie będą działać.";
 "footer.plusmode" = "Metoda bezpośrednia wymusza włączenie funkcji.\nTryb próbny symuluje aktywny okres próbny w aplikacji.";
 
@@ -153,6 +152,8 @@
 "reset.title" = "Zresetuj wszystkie ustawienia";
 
 
+"row.allcomments.desc" = "Otwiera komentarze posta w trybie „Wszystkie komentarze” zamiast „Najtrafniejsze”, więc nic nie jest odfiltrowywane.";
+"row.allcomments.title" = "Domyślnie pokazuj wszystkie komentarze";
 "row.anonstories.desc" = "Pozwala oglądać relacje bez wysyłania potwierdzenia odczytu.";
 "row.anonstories.title" = "Oglądaj relacje anonimowo";
 "row.appicon.desc" = "Wybierz alternatywną ikonę aplikacji.";
@@ -188,6 +189,8 @@
 "row.feedlike.title" = "Potwierdzaj polubienia";
 "row.fonts.desc" = "Zmienia czcionkę tekstu aplikacji.";
 "row.fonts.title" = "Czcionka";
+"row.glasstabbar.desc" = "Zastępuje nieprzezroczystą pigułkę za paskiem zakładek mrożonym szkłem rysowanym przez iOS 26. Starsze wersje zachowują nieprzezroczysty pasek.";
+"row.glasstabbar.title" = "Pasek zakładek Liquid Glass";
 "row.hidesidebaralsometa.title" = "Ukryj „Również od Meta”";
 "row.hidesidebarupgrades.title" = "Ukryj uaktualnienia";
 "row.language.title" = "Język";
@@ -215,8 +218,14 @@
 "row.norecs.desc" = "Ukrywa posty sugerowane algorytmicznie.";
 "row.norecs.title" = "Usuń rekomendacje";
 "row.noreels.title" = "Usuń rolki z aktualności";
+"row.noreelscards.desc" = "Ukrywa pełnoekranowe karty między rolkami: zaproszenia do znajomych, propozycje, Marketplace i gry.";
+"row.noreelscards.title" = "Usuń karty w Reels";
+"row.noreelsfollow.desc" = "Ukrywa przycisk Obserwuj obok nazwy autora rolki.";
+"row.noreelsfollow.title" = "Usuń przycisk Obserwuj";
 "row.noreelsrecommended.desc" = "Ukrywa pełnoekranową kartę „Polecane” między rolkami.";
 "row.noreelsrecommended.title" = "Usuń kartę polecanych w Reels";
+"row.noreelssearchbar.desc" = "Ukrywa pasek sugestii wyszukiwania pod opisem rolki.";
+"row.noreelssearchbar.title" = "Usuń pasek wyszukiwania w Reels";
 "row.nostories.desc" = "Ukrywa pojedyncze karty relacji i rekomendacje w aktualnościach.";
 "row.nostories.title" = "Usuń relacje z aktualności";
 "row.nostorypymk.desc" = "Usuwa „Osoby, które możesz znać” z paska relacji.";
@@ -237,6 +246,10 @@
 
 
 "save.photos.denied" = "Facebook Plus potrzebuje zgody na dodawanie do Zdjęć. Włącz ją w Ustawieniach.";
+
+
+"search.empty" = "Nic nie pasuje.";
+"search.placeholder" = "Szukaj w ustawieniach";
 
 
 "toast.cacheCleared" = "Pamięć podręczna została wyczyszczona";
