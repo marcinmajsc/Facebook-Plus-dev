@@ -1051,6 +1051,7 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
                 FBPSwitchRow(FBPKeyReelsPiPEnabled, FBPL(@"row.reelspip.title"), FBPL(@"row.reelspip.desc"), @"pip.enter"),
                 FBPSwitchRow(FBPKeyReelsCinema, FBPL(@"row.reelscinema.title"), FBPL(@"row.reelscinema.desc"), @"reels"),
                 FBPSwitchRow(FBPKeyReelsHideSeekBar, FBPL(@"row.reelshideseekbar.title"), FBPL(@"row.reelshideseekbar.desc"), @"reels"),
+                FBPSwitchRow(FBPKeyForceMaxQuality, FBPL(@"row.forcemaxquality.title"), FBPL(@"row.forcemaxquality.desc"), @"4k.tv"),
             ]),
         ]},
         @{ kRowTitle : FBPL(@"cat.confirm.title"), kRowDesc : FBPL(@"cat.confirm.summary"),
@@ -1235,6 +1236,21 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
 @implementation FBPSettingsDetailController {
     NSDictionary *_category;
     NSArray<NSDictionary *> *_sections;
+    // The cell a sheet was opened from, so it can point at it. Weak: the table
+    // owns it and may reuse it while the sheet is up.
+    __weak UIView *_sheetAnchor;
+}
+
+// On a phone an action sheet used to rise from the bottom edge and its source
+// went unread, so every sheet here named the middle of the screen. iOS 26 draws
+// one as a popover beside its source instead, which put them all in mid-air.
+static void FBPAnchorSheet(UIViewController *sheet, UIView *anchor, UIViewController *host) {
+    UIView *source = anchor.window ? anchor : host.view;
+    sheet.popoverPresentationController.sourceView = source;
+    sheet.popoverPresentationController.sourceRect =
+        anchor.window ? source.bounds
+                      : CGRectMake(CGRectGetMidX(source.bounds),
+                                   CGRectGetMidY(source.bounds), 0, 0);
 }
 
 - (instancetype)initWithCategory:(NSDictionary *)category {
@@ -1280,6 +1296,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
     // this is the guard for anything that reaches the delegate another way,
     // such as a keyboard or accessibility activation.
     if ([row[kRowDisabled] boolValue]) return;
+    _sheetAnchor = [tableView cellForRowAtIndexPath:indexPath];
     NSString *action = row[kRowKey];
 
     if ([action isEqualToString:kActionClearCache]) {
@@ -1350,9 +1367,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
 
     // iPad: anchor the popover to the centre of the screen so it does not crash
     // for want of a source view.
-    sheet.popoverPresentationController.sourceView = self.view;
-    sheet.popoverPresentationController.sourceRect =
-        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    FBPAnchorSheet(sheet, _sheetAnchor, self);
     [self presentViewController:sheet animated:YES completion:nil];
 }
 
@@ -1382,9 +1397,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
 
     // iPad: anchor the popover to the centre of the screen so it does not crash
     // for want of a source view.
-    sheet.popoverPresentationController.sourceView = self.view;
-    sheet.popoverPresentationController.sourceRect =
-        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    FBPAnchorSheet(sheet, _sheetAnchor, self);
     [self presentViewController:sheet animated:YES completion:nil];
 }
 
@@ -1433,9 +1446,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
     }
     UIActivityViewController *share =
         [[UIActivityViewController alloc] initWithActivityItems:@[file] applicationActivities:nil];
-    share.popoverPresentationController.sourceView = self.view;
-    share.popoverPresentationController.sourceRect =
-        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    FBPAnchorSheet(share, _sheetAnchor, self);
     [self presentViewController:share animated:YES completion:nil];
 }
 
@@ -1449,9 +1460,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
     }
     UIActivityViewController *share =
         [[UIActivityViewController alloc] initWithActivityItems:@[file] applicationActivities:nil];
-    share.popoverPresentationController.sourceView = self.view;
-    share.popoverPresentationController.sourceRect =
-        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    FBPAnchorSheet(share, _sheetAnchor, self);
     [self presentViewController:share animated:YES completion:nil];
 }
 
