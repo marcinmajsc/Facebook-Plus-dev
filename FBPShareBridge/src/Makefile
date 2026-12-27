@@ -13,7 +13,7 @@
 # MobileCoreServices guarantees LSBundleProxy, which Paths.mm reads; the main
 # app gets it from CoreServices, an extension does not.
 
-TARGET := iphone:clang:latest:15.1
+TARGET := iphone:clang:27.3:15.1
 ARCHS  := arm64
 
 # Pinned to the empty (rootfull) scheme regardless of the environment: this
