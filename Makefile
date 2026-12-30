@@ -32,6 +32,7 @@ FacebookPlus_FILES = \
 	src/UI/Sheet/FBPSheetPresenter.m \
 	src/UI/Sheet/FBPSheetController.m \
 	src/UI/Sheet/FBPDetentPresentationController.m \
+	src/Settings/FBPContributorsController.m \
 	src/Settings/FBPSearchBar.m \
 	src/Settings/FBPSettingsController.m \
 	src/Features/Onboarding/FBPWelcomeController.m \
@@ -67,6 +68,7 @@ FacebookPlus_FILES = \
 	src/Features/AppChrome/FBPTabHideHooks.xm \
 	src/Features/Video/FBPVideoQualityHooks.xm \
 	src/Features/AppChrome/FBPGlassNavBar.m \
+	src/Features/AppChrome/FBPTabOrderController.m \
 	src/Features/OLED/FBPOLEDHooks.xm \
 	src/Features/HDR/FBPHDRHooks.xm \
 	src/Features/FacebookPlus/FBPPlusHooks.xm \
