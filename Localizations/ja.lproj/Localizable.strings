@@ -1,6 +1,7 @@
 "alert.metaplus.confirm" = "有効化";
 "alert.metaplus.message" = "有料機能をプレビュー専用として解放します。ストーリーでのダイヤやハートのリアクションなど、Facebookのサーバーに送信される操作を行うと、アカウントが停止される恐れがあります。";
 "alert.metaplus.title" = "Facebook Plus を有効にしますか？";
+"alert.wordmark.message" = "15文字まで。";
 "appicon.applied" = "%@ アイコンを適用しました";
 "appicon.default" = "デフォルト";
 "appicon.error.failed" = "アイコンを変更できませんでした。";
@@ -29,6 +30,8 @@
 "cat.stories.title" = "ストーリーズ";
 "cat.tabbar.summary" = "ボタン、並び順、最初に開く画面";
 "cat.tabbar.title" = "タブバー";
+"cat.wordmark.summary" = "アプリ上部に表示される文字";
+"cat.wordmark.title" = "ロゴタイプ";
 "common.cancel" = "キャンセル";
 "common.confirm" = "確認";
 "common.error" = "問題が発生しました";
@@ -126,6 +129,7 @@
 
 
 "footer.taborder" = "非表示のタブも一覧に出るので、再表示しても順番は保たれます。";
+"footer.wordmark" = "オフにすると Facebook 本来のロゴタイプのままになります。Facebook Plus を開く長押しはどちらでも使えます。";
 "media.error.audioOpen" = "音声を読み込み用に開けませんでした。";
 "media.error.cancelled" = "結合をキャンセルしました。";
 "media.error.empty" = "ダウンロードしたファイルにメディアが含まれていません。";
@@ -258,6 +262,7 @@
 "row.confirmpost.title" = "投稿を確認";
 "row.confirmshare.desc" = "何かをシェアする前に確認します。";
 "row.confirmshare.title" = "シェアを確認";
+"row.customwordmark.title" = "カスタムロゴタイプ";
 "row.disablehdr.desc" = "写真や動画を明るすぎる HDR ではなく標準範囲で表示します。";
 "row.disablehdr.title" = "HDR を無効化";
 "row.downloadquality.desc" = "画質が複数ある場合は、保存する前に画質とサイズを選びます。";
@@ -377,6 +382,7 @@
 "row.welcome.title" = "ようこそ画面を表示";
 
 
+"row.wordmarktext.title" = "ロゴタイプの文字";
 "story.seen.detail" = "このストーリーズの既読を今すぐ送ります。";
 "story.seen.done" = "既読にしました";
 "story.seen.message" = "このストーリーズの既読を今すぐ送りますか？";
@@ -394,11 +400,10 @@
 "update.github" = "GitHub からダウンロード";
 "update.later" = "後で";
 "update.nochangelog" = "このリリースの変更履歴はありません。";
-"update.subtitle" = "バージョン %@ が利用可能です。";
+"update.oncurrent" = "現在のバージョンは %@ です。";
 "update.telegram" = "Telegram からダウンロード";
 "update.title" = "アップデートがあります";
 "update.uptodate" = "最新バージョンを使用中です。";
-"update.whatsnew" = "新機能";
 "vp9.error.badArguments" = "動画または保存先がありませんでした。";
 "vp9.error.cancelled" = "変換をキャンセルしました。";
 "vp9.error.encoder" = "この iPhone はこのエンコーダ設定を受け付けませんでした。";
@@ -415,13 +420,18 @@
 "vp9.error.write" = "エンコーダがフレームを拒否しました。";
 
 
+"welcome.blurb" = "iOS版Facebookのためのプライバシーと機能強化の総合Tweak。";
 "welcome.calm.desc" = "広告やおすすめを減らし、真っ黒なナイト表示に切り替え、アイコンも変更。じゃまにならない、ちょっとした工夫です。";
 "welcome.calm.title" = "もっと落ち着いたアプリ";
 "welcome.confirm.desc" = "うっかりタップしても、短い確認が入るので意図しない「いいね！」を防げます。";
 "welcome.confirm.title" = "誤タップを防止";
 "welcome.dontShow" = "このポップアップを今後表示しない";
-"welcome.panel.desc" = "すべてのスイッチを1つのページに集約。自分でオンにするまで、どれもオフのままです。";
+"welcome.notify.desc" = "いいね、コメント、メンションが本文つきで届きます。サイドロード版でも同じです。";
+"welcome.notify.title" = "中身のわかる通知";
+"welcome.panel.desc" = "すべてのスイッチを1つのページに集約。ほとんどは最初からオンなので、不要なものだけオフにできます。";
 "welcome.panel.title" = "すっきりした設定画面";
+"welcome.save.desc" = "リールや動画を、選んだ画質のまま写真に保存します。";
+"welcome.save.title" = "好きなものを保存";
 "welcome.start" = "始める";
 "welcome.stories.desc" = "ストーリーズを開いても、既読はデバイスから送信されません。送るのは、自分で決めたときだけです。";
 "welcome.stories.title" = "気づかれずに見る";

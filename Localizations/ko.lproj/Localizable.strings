@@ -1,6 +1,7 @@
 "alert.metaplus.confirm" = "사용";
 "alert.metaplus.message" = "유료 기능을 미리보기 전용으로 잠금 해제합니다. 스토리에 다이아몬드나 하트 리액션을 보내는 등 Facebook 서버와 통신하는 기능을 사용하면 계정이 정지될 수 있습니다.";
 "alert.metaplus.title" = "Facebook Plus를 사용할까요?";
+"alert.wordmark.message" = "최대 15자.";
 "appicon.applied" = "%@ 아이콘 적용됨";
 "appicon.default" = "기본";
 "appicon.error.failed" = "아이콘을 변경할 수 없습니다.";
@@ -29,6 +30,8 @@
 "cat.stories.title" = "스토리";
 "cat.tabbar.summary" = "버튼, 순서, 처음 열릴 화면";
 "cat.tabbar.title" = "탭 바";
+"cat.wordmark.summary" = "앱 상단에 표시되는 글자";
+"cat.wordmark.title" = "워드마크";
 "common.cancel" = "취소";
 "common.confirm" = "확인";
 "common.error" = "문제가 발생했습니다";
@@ -126,6 +129,7 @@
 
 
 "footer.taborder" = "숨긴 탭도 목록에 있어 다시 표시해도 순서가 유지됩니다.";
+"footer.wordmark" = "끄면 Facebook 본래의 워드마크가 그대로 유지됩니다. Facebook Plus를 여는 길게 누르기는 어느 쪽이든 작동합니다.";
 "media.error.audioOpen" = "오디오를 읽기 위해 열 수 없습니다.";
 "media.error.cancelled" = "병합이 취소되었습니다.";
 "media.error.empty" = "다운로드한 파일에 미디어가 없습니다.";
@@ -258,6 +262,7 @@
 "row.confirmpost.title" = "게시 확인";
 "row.confirmshare.desc" = "무언가를 공유하기 전에 확인합니다.";
 "row.confirmshare.title" = "공유 확인";
+"row.customwordmark.title" = "사용자 워드마크";
 "row.disablehdr.desc" = "사진과 동영상을 지나치게 밝은 HDR 대신 표준 범위로 표시합니다.";
 "row.disablehdr.title" = "HDR 끄기";
 "row.downloadquality.desc" = "화질이 여러 개일 때 저장하기 전에 화질과 용량을 고릅니다.";
@@ -377,6 +382,7 @@
 "row.welcome.title" = "시작 화면 표시";
 
 
+"row.wordmarktext.title" = "워드마크 문구";
 "story.seen.detail" = "이 스토리의 읽음 표시를 지금 보냅니다.";
 "story.seen.done" = "읽음으로 표시됨";
 "story.seen.message" = "이 스토리의 읽음 표시를 지금 보낼까요?";
@@ -394,11 +400,10 @@
 "update.github" = "GitHub에서 다운로드";
 "update.later" = "나중에";
 "update.nochangelog" = "이 릴리스에 대한 변경 사항이 없습니다.";
-"update.subtitle" = "버전 %@ 을(를) 사용할 수 있습니다.";
+"update.oncurrent" = "현재 %@ 버전입니다.";
 "update.telegram" = "Telegram에서 다운로드";
 "update.title" = "업데이트 있음";
 "update.uptodate" = "최신 버전을 사용 중입니다.";
-"update.whatsnew" = "새로운 기능";
 "vp9.error.badArguments" = "동영상 또는 저장 위치가 없습니다.";
 "vp9.error.cancelled" = "변환이 취소되었습니다.";
 "vp9.error.encoder" = "이 iPhone이 이 인코더 설정을 수락하지 않았습니다.";
@@ -415,13 +420,18 @@
 "vp9.error.write" = "인코더가 프레임을 거부했습니다.";
 
 
+"welcome.blurb" = "iOS 페이스북 앱을 위한 가장 완전한 프라이버시와 기능 개선 트윅입니다.";
 "welcome.calm.desc" = "광고와 추천을 줄이고, 완전히 검은 야간 화면을 켜고, 아이콘도 바꿔 보세요. 방해되지 않는 작은 변화입니다.";
 "welcome.calm.title" = "더 차분한 앱";
 "welcome.confirm.desc" = "부주의한 탭과 의도하지 않은 좋아요 사이에 짧은 확인 단계가 있습니다.";
 "welcome.confirm.title" = "실수 없는 탭";
 "welcome.dontShow" = "이 팝업 다시 표시하지 않기";
-"welcome.panel.desc" = "모든 스위치가 한 페이지에 모여 있으며, 직접 켜기 전까지는 모두 꺼져 있습니다.";
+"welcome.notify.desc" = "좋아요, 댓글, 멘션이 문장 그대로 도착합니다. 사이드로드 빌드에서도 마찬가지입니다.";
+"welcome.notify.title" = "내용이 보이는 알림";
+"welcome.panel.desc" = "모든 스위치가 한 페이지에 모여 있습니다. 대부분 이미 켜져 있으니 원하지 않는 것만 끄세요.";
 "welcome.panel.title" = "깔끔한 하나의 패널";
+"welcome.save.desc" = "릴스와 동영상을 원하는 화질로 사진 앱에 바로 저장합니다.";
+"welcome.save.title" = "원하는 것을 저장";
 "welcome.start" = "시작하기";
 "welcome.stories.desc" = "스토리를 열어도 읽음 표시가 기기에서 전송되지 않습니다. 원할 때만 직접 보내세요.";
 "welcome.stories.title" = "들키지 않고 보기";

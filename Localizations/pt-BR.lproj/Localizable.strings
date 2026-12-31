@@ -1,6 +1,7 @@
 "alert.metaplus.confirm" = "Ativar";
 "alert.metaplus.message" = "Isso desbloqueia recursos pagos apenas para prévia. Se você usar algo que acesse os servidores do Facebook (como reações de diamante ou coração em um story), sua conta poderá ser suspensa.";
 "alert.metaplus.title" = "Ativar o Facebook Plus?";
+"alert.wordmark.message" = "No máximo 15 caracteres.";
 "appicon.applied" = "Ícone %@ aplicado";
 "appicon.default" = "Padrão";
 "appicon.error.failed" = "Não foi possível alterar o ícone.";
@@ -29,6 +30,8 @@
 "cat.stories.title" = "Stories";
 "cat.tabbar.summary" = "Botões, ordem e o que abre primeiro";
 "cat.tabbar.title" = "Barra de abas";
+"cat.wordmark.summary" = "As palavras no topo do app";
+"cat.wordmark.title" = "Logotipo";
 "common.cancel" = "Cancelar";
 "common.confirm" = "Confirmar";
 "common.error" = "Algo deu errado";
@@ -126,6 +129,7 @@
 
 
 "footer.taborder" = "As abas ocultas também aparecem, então a ordem continua se você mostrá-las de novo.";
+"footer.wordmark" = "Desative para deixar o logotipo do Facebook como está. O toque longo que abre o Facebook Plus funciona nos dois casos.";
 "media.error.audioOpen" = "Não foi possível abrir o áudio para leitura.";
 "media.error.cancelled" = "A junção foi cancelada.";
 "media.error.empty" = "O arquivo baixado não contém mídia.";
@@ -166,7 +170,7 @@
 "notifydiag.ent.timeSensitive" = "Notificações urgentes";
 "notifydiag.entitlements" = "Entitlements de notificação";
 "notifydiag.entitlements.count" = "%lu de %lu concedidos";
-"notifydiag.entitlements.detail" = "O caminho de notificações do Facebook pede quatro permissões, e o certificado com que uma versão é assinada decide quantas ela recebe. As três primeiras são lidas na assinatura deste app. A quarta é lida na da extensão, e é a única que nenhuma versão reassinada pode ter: a Apple a concede por identificador de pacote, então um certificado de terceiros nunca a carrega. Ela decide se a extensão pode suprimir uma notificação, não se pode reescrevê-la — portanto sua ausência, por si só, não deixa as notificações genéricas.";
+"notifydiag.entitlements.detail" = "O caminho de notificações do Facebook pede quatro permissões, e o certificado com que uma versão é assinada decide quantas ela recebe. As três primeiras são lidas na assinatura deste app. A quarta é lida na da extensão, e é a única que nenhuma versão reassinada pode ter: a Apple a concede por identificador de pacote, então um certificado de terceiros nunca a carrega. Ela decide se a extensão pode suprimir uma notificação, não se pode reescrevê-la. Portanto sua ausência, por si só, não deixa as notificações genéricas.";
 "notifydiag.extension" = "Extensão de serviço";
 "notifydiag.extension.appStore" = "Presente, cópia da App Store";
 "notifydiag.extension.decrypted" = "Presente, descriptografada";
@@ -258,6 +262,7 @@
 "row.confirmpost.title" = "Confirmar publicações";
 "row.confirmshare.desc" = "Pergunta antes de compartilhar qualquer coisa.";
 "row.confirmshare.title" = "Confirmar compartilhamento";
+"row.customwordmark.title" = "Logotipo personalizado";
 "row.disablehdr.desc" = "Mostra fotos e vídeos em faixa padrão em vez do HDR muito brilhante.";
 "row.disablehdr.title" = "Desativar HDR";
 "row.downloadquality.desc" = "Escolha a qualidade e o tamanho antes de salvar, quando houver mais de uma.";
@@ -377,6 +382,7 @@
 "row.welcome.title" = "Mostrar tela de boas-vindas";
 
 
+"row.wordmarktext.title" = "Texto do logotipo";
 "story.seen.detail" = "Envia agora a confirmação de leitura deste story.";
 "story.seen.done" = "Marcado como visto";
 "story.seen.message" = "Enviar agora a confirmação de leitura deste story?";
@@ -394,11 +400,10 @@
 "update.github" = "Baixar do GitHub";
 "update.later" = "Depois";
 "update.nochangelog" = "Nenhum changelog para esta versão.";
-"update.subtitle" = "A versão %@ já está disponível.";
+"update.oncurrent" = "Você está na %@.";
 "update.telegram" = "Baixar do Telegram";
 "update.title" = "Atualização disponível";
 "update.uptodate" = "Você está na versão mais recente.";
-"update.whatsnew" = "Novidades";
 "vp9.error.badArguments" = "O vídeo ou o local de salvamento estava faltando.";
 "vp9.error.cancelled" = "A conversão foi cancelada.";
 "vp9.error.encoder" = "Este iPhone não aceitou estas configurações de codificação.";
@@ -415,13 +420,18 @@
 "vp9.error.write" = "O codificador rejeitou um quadro.";
 
 
+"welcome.blurb" = "O tweak mais completo de privacidade e melhorias para o Facebook no iOS.";
 "welcome.calm.desc" = "Reduza anúncios e sugestões, ative um visual noturno em preto puro e troque o ícone: pequenos toques que não atrapalham.";
 "welcome.calm.title" = "Um app mais tranquilo";
 "welcome.confirm.desc" = "Uma confirmação rápida separa um toque descuidado de uma curtida que você não queria dar.";
 "welcome.confirm.title" = "Sem toques acidentais";
 "welcome.dontShow" = "Não mostrar esta janela novamente";
-"welcome.panel.desc" = "Todas as opções ficam em uma única página, e cada uma permanece desligada até você ativá-la.";
+"welcome.notify.desc" = "Curtidas, comentários e menções chegam com o próprio texto, mesmo em uma build sideloaded.";
+"welcome.notify.title" = "Notificações que dizem algo";
+"welcome.panel.desc" = "Todas as opções ficam em uma única página. A maioria já vem ativada, então desative o que não quiser.";
 "welcome.panel.title" = "Um painel organizado";
+"welcome.save.desc" = "Reels e vídeos, na qualidade que você escolher, direto para Fotos.";
+"welcome.save.title" = "Salve o que quiser";
 "welcome.start" = "Começar";
 "welcome.stories.desc" = "Abra um story sem que nenhuma confirmação de leitura saia do seu aparelho: você só envia se e quando quiser.";
 "welcome.stories.title" = "Veja sem ser visto";

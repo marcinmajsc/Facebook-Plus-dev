@@ -1,6 +1,7 @@
 "alert.metaplus.confirm" = "Włącz";
 "alert.metaplus.message" = "Odblokowuje płatne funkcje tylko w trybie podglądu. Jeśli skorzystasz z funkcji komunikującej się z serwerami Facebooka (np. reakcja diamentu lub serca w relacji), Twoje konto może zostać zawieszone.";
 "alert.metaplus.title" = "Włączyć Facebook Plus?";
+"alert.wordmark.message" = "Najwyżej 15 znaków.";
 "appicon.applied" = "Zastosowano ikonę %@";
 "appicon.default" = "Domyślna";
 "appicon.error.failed" = "Nie udało się zmienić ikony.";
@@ -29,6 +30,8 @@
 "cat.stories.title" = "Relacje";
 "cat.tabbar.summary" = "Przyciski, kolejność i co otwiera się pierwsze";
 "cat.tabbar.title" = "Pasek kart";
+"cat.wordmark.summary" = "Napis u góry aplikacji";
+"cat.wordmark.title" = "Logotyp";
 "common.cancel" = "Anuluj";
 "common.confirm" = "Potwierdź";
 "common.error" = "Coś poszło nie tak";
@@ -126,6 +129,7 @@
 
 
 "footer.taborder" = "Ukryte karty też są na liście, więc kolejność zostaje, gdy je pokażesz.";
+"footer.wordmark" = "Wyłącz, aby zostawić logotyp Facebooka bez zmian. Długie przytrzymanie otwierające Facebook Plus działa w obu przypadkach.";
 "media.error.audioOpen" = "Nie udało się otworzyć dźwięku do odczytu.";
 "media.error.cancelled" = "Łączenie zostało anulowane.";
 "media.error.empty" = "Pobrany plik nie zawiera multimediów.";
@@ -166,7 +170,7 @@
 "notifydiag.ent.timeSensitive" = "Powiadomienia pilne";
 "notifydiag.entitlements" = "Entitlement powiadomień";
 "notifydiag.entitlements.count" = "Przyznano %lu z %lu";
-"notifydiag.entitlements.detail" = "Ścieżka powiadomień Facebooka prosi o cztery uprawnienia, a certyfikat, którym podpisano kompilację, decyduje, ile ich dostanie. Pierwsze trzy czyta się z podpisu samej aplikacji. Czwarte czyta się z podpisu rozszerzenia i jest to jedyne, którego nie może mieć żadna kompilacja podpisana na nowo: Apple przyznaje je per identyfikator pakietu, więc certyfikat innej firmy nigdy go nie niesie. Decyduje ono o tym, czy rozszerzenie może stłumić powiadomienie, a nie czy może je przepisać — samo jego brakowanie nie zostawia więc powiadomień ogólnikowymi.";
+"notifydiag.entitlements.detail" = "Ścieżka powiadomień Facebooka prosi o cztery uprawnienia, a certyfikat, którym podpisano kompilację, decyduje, ile ich dostanie. Pierwsze trzy czyta się z podpisu samej aplikacji. Czwarte czyta się z podpisu rozszerzenia i jest to jedyne, którego nie może mieć żadna kompilacja podpisana na nowo: Apple przyznaje je per identyfikator pakietu, więc certyfikat innej firmy nigdy go nie niesie. Decyduje ono o tym, czy rozszerzenie może stłumić powiadomienie, a nie czy może je przepisać. Samo jego brakowanie nie zostawia więc powiadomień ogólnikowymi.";
 "notifydiag.extension" = "Rozszerzenie usługi";
 "notifydiag.extension.appStore" = "Jest, kopia z App Store";
 "notifydiag.extension.decrypted" = "Jest, odszyfrowane";
@@ -186,7 +190,7 @@
 "notifydiag.out.denied" = "W tej chwili ta kompilacja nie może pokazać zupełnie nic. Otwórz Ustawienia iOS, wejdź w Powiadomienia, znajdź Facebooka i zezwól na nie. Stąd się tego nie da zrobić.";
 "notifydiag.out.entMissing" = "Wciąż brakuje: %@.";
 "notifydiag.out.entOk" = "Na tej kompilacji przyznano wszystkie cztery.";
-"notifydiag.out.extAppStore" = "Rozszerzenie jest i jest zaszyfrowane — tak właśnie wygląda kopia z App Store; iOS odszyfrowuje je przy wczytywaniu. Ma to znaczenie tylko na kompilacji przepakowanej, która nie ma czym go otworzyć.";
+"notifydiag.out.extAppStore" = "Rozszerzenie jest i jest zaszyfrowane: tak właśnie wygląda kopia z App Store; iOS odszyfrowuje je przy wczytywaniu. Ma to znaczenie tylko na kompilacji przepakowanej, która nie ma czym go otworzyć.";
 "notifydiag.out.extEncrypted" = "Rozszerzenie jest, ale jego plik binarny wciąż jest zaszyfrowany, więc iOS nie może go uruchomić i każde powiadomienie zostaje z tekstem od serwera. Naprawia to odszyfrowana kopia aplikacji, a nie ustawienie.";
 "notifydiag.out.extMissing" = "Ta kompilacja nie ma rozszerzenia usługi, więc nie ma czym przepisać powiadomienia. Zgubiło się przy przepakowaniu aplikacji; prawdziwy tekst pokaże tylko kompilacja, która je zachowuje.";
 "notifydiag.out.extOk" = "Rozszerzenie jest i da się je uruchomić.";
@@ -200,7 +204,7 @@
 "notifydiag.out.permissionOk" = "Nie ma czego zmieniać: iOS pozwala tej kompilacji pokazywać powiadomienia.";
 "notifydiag.out.pushMissing" = "Ta kompilacja nie niesie entitlement push, więc Apple w ogóle nie dostarcza jej żadnego powiadomienia. Decyduje o tym certyfikat, którym ją podpisano.";
 "notifydiag.out.pushOk" = "Podpisano dla środowiska push %@.";
-"notifydiag.out.quiet" = "Zezwolenie tymczasowe dostarcza po cichu do centrum powiadomień i nigdy na ekran blokady. Zezwolenie jak należy — z dostarczonego powiadomienia albo w Ustawieniach iOS — znosi to ograniczenie.";
+"notifydiag.out.quiet" = "Zezwolenie tymczasowe dostarcza po cichu do centrum powiadomień i nigdy na ekran blokady. Zezwolenie jak należy, z dostarczonego powiadomienia albo w Ustawieniach iOS, znosi to ograniczenie.";
 "notifydiag.out.signDevelopment" = "Podpis development oznacza, że token urządzenia należy do bramy piaskownicy Apple, podczas gdy serwery Facebooka wysyłają do produkcyjnej. Te dwie nigdy się nie spotykają, więc żadne powiadomienie nie dociera. Potrzebny jest do tego certyfikat distribution.";
 "notifydiag.out.signDistribution" = "Podpisano certyfikatem distribution, czego wymaga push produkcyjny.";
 "notifydiag.out.signUnsigned" = "Na tym podpisie nie znaleziono żadnego entitlement push, więc Apple nic tej kompilacji nie dostarcza.";
@@ -258,6 +262,7 @@
 "row.confirmpost.title" = "Potwierdzaj publikowanie";
 "row.confirmshare.desc" = "Pyta przed udostępnieniem czegokolwiek.";
 "row.confirmshare.title" = "Potwierdzaj udostępnianie";
+"row.customwordmark.title" = "Własny logotyp";
 "row.disablehdr.desc" = "Pokazuje zdjęcia i filmy w standardowym zakresie zamiast bardzo jasnego HDR.";
 "row.disablehdr.title" = "Wyłącz HDR";
 "row.downloadquality.desc" = "Wybierz jakość i rozmiar przed zapisaniem, gdy dostępna jest więcej niż jedna.";
@@ -377,6 +382,7 @@
 "row.welcome.title" = "Pokaż ekran powitalny";
 
 
+"row.wordmarktext.title" = "Tekst logotypu";
 "story.seen.detail" = "Wysyła teraz potwierdzenie odczytu tej relacji.";
 "story.seen.done" = "Oznaczono jako obejrzane";
 "story.seen.message" = "Wysłać teraz potwierdzenie odczytu tej relacji?";
@@ -394,11 +400,10 @@
 "update.github" = "Pobierz z GitHuba";
 "update.later" = "Później";
 "update.nochangelog" = "Nie podano listy zmian dla tej wersji.";
-"update.subtitle" = "Wersja %@ jest już dostępna.";
+"update.oncurrent" = "Masz %@.";
 "update.telegram" = "Pobierz z Telegrama";
 "update.title" = "Dostępna aktualizacja";
 "update.uptodate" = "Masz najnowszą wersję.";
-"update.whatsnew" = "Co nowego";
 "vp9.error.badArguments" = "Brak filmu lub miejsca zapisu.";
 "vp9.error.cancelled" = "Anulowano konwersję.";
 "vp9.error.encoder" = "Ten iPhone nie zaakceptował tych ustawień kodera.";
@@ -415,13 +420,18 @@
 "vp9.error.write" = "Koder odrzucił klatkę.";
 
 
+"welcome.blurb" = "Najpełniejszy tweak do prywatności i usprawnień w Facebooku na iOS.";
 "welcome.calm.desc" = "Mniej reklam i propozycji, tryb nocny z prawdziwą czernią i nowa ikona: drobne zmiany, które nie przeszkadzają.";
 "welcome.calm.title" = "Spokojniejsza aplikacja";
 "welcome.confirm.desc" = "Krótkie potwierdzenie stoi między nieuważnym dotknięciem a niechcianym polubieniem.";
 "welcome.confirm.title" = "Koniec z pomyłkami";
 "welcome.dontShow" = "Nie pokazuj więcej tego okna";
-"welcome.panel.desc" = "Wszystkie przełączniki są na jednej stronie, a każdy pozostaje wyłączony, dopóki go nie włączysz.";
+"welcome.notify.desc" = "Polubienia, komentarze i oznaczenia przychodzą z własną treścią, nawet w wersji sideloaded.";
+"welcome.notify.title" = "Powiadomienia, które coś mówią";
+"welcome.panel.desc" = "Wszystkie przełączniki są na jednej stronie. Większość jest już włączona, więc wyłącz te, których nie chcesz.";
 "welcome.panel.title" = "Wszystko w jednym miejscu";
+"welcome.save.desc" = "Rolki i filmy w wybranej jakości, prosto do Zdjęć.";
+"welcome.save.title" = "Zapisz, co chcesz";
 "welcome.start" = "Zaczynamy";
 "welcome.stories.desc" = "Otwórz relację, a żadne potwierdzenie odczytu nie opuści urządzenia. Wyślesz je tylko wtedy, gdy zechcesz.";
 "welcome.stories.title" = "Oglądaj niezauważenie";

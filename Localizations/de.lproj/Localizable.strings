@@ -1,6 +1,7 @@
 "alert.metaplus.confirm" = "Aktivieren";
 "alert.metaplus.message" = "Schaltet kostenpflichtige Funktionen nur zur Vorschau frei. Wenn du Funktionen nutzt, die Facebook-Server kontaktieren (z. B. Diamant- oder Herzreaktionen bei Stories), kann dein Konto gesperrt werden.";
 "alert.metaplus.title" = "Facebook Plus aktivieren?";
+"alert.wordmark.message" = "Höchstens 15 Zeichen.";
 "appicon.applied" = "Symbol „%@“ übernommen";
 "appicon.default" = "Standard";
 "appicon.error.failed" = "Das Symbol konnte nicht geändert werden.";
@@ -29,6 +30,8 @@
 "cat.stories.title" = "Storys";
 "cat.tabbar.summary" = "Schaltflächen, Reihenfolge und was zuerst öffnet";
 "cat.tabbar.title" = "Tableiste";
+"cat.wordmark.summary" = "Die Worte oben in der App";
+"cat.wordmark.title" = "Wortmarke";
 "common.cancel" = "Abbrechen";
 "common.confirm" = "Bestätigen";
 "common.error" = "Etwas ist schiefgelaufen";
@@ -126,6 +129,7 @@
 
 
 "footer.taborder" = "Ausgeblendete Tabs stehen auch in der Liste, damit die Reihenfolge erhalten bleibt.";
+"footer.wordmark" = "Aus gelassen bleibt die Wortmarke von Facebook, wie sie ist. Das lange Drücken, das Facebook Plus öffnet, funktioniert in beiden Fällen.";
 "media.error.audioOpen" = "Der Ton konnte nicht zum Lesen geöffnet werden.";
 "media.error.cancelled" = "Das Zusammenfügen wurde abgebrochen.";
 "media.error.empty" = "Die heruntergeladene Datei enthält keine Medien.";
@@ -166,7 +170,7 @@
 "notifydiag.ent.timeSensitive" = "Zeitkritische Mitteilungen";
 "notifydiag.entitlements" = "Mitteilungs-Entitlements";
 "notifydiag.entitlements.count" = "%lu von %lu erteilt";
-"notifydiag.entitlements.detail" = "Facebooks Mitteilungsweg verlangt vier Berechtigungen, und das Zertifikat, mit dem ein Build signiert ist, entscheidet, wie viele davon er bekommt. Die ersten drei werden aus der Signatur dieser App gelesen. Die vierte stammt aus der Signatur der Erweiterung, und sie ist die eine, die kein neu signierter Build halten kann: Apple vergibt sie pro Bundle-Kennung, ein fremdes Zertifikat trägt sie also nie. Sie regelt, ob die Erweiterung eine Mitteilung unterdrücken darf, nicht ob sie eine umschreiben darf — ihr Fehlen allein lässt Mitteilungen also nicht allgemein bleiben.";
+"notifydiag.entitlements.detail" = "Facebooks Mitteilungsweg verlangt vier Berechtigungen, und das Zertifikat, mit dem ein Build signiert ist, entscheidet, wie viele davon er bekommt. Die ersten drei werden aus der Signatur dieser App gelesen. Die vierte stammt aus der Signatur der Erweiterung, und sie ist die eine, die kein neu signierter Build halten kann: Apple vergibt sie pro Bundle-Kennung, ein fremdes Zertifikat trägt sie also nie. Sie regelt, ob die Erweiterung eine Mitteilung unterdrücken darf, nicht ob sie eine umschreiben darf. Ihr Fehlen allein lässt Mitteilungen also nicht allgemein bleiben.";
 "notifydiag.extension" = "Mitteilungserweiterung";
 "notifydiag.extension.appStore" = "Vorhanden, App-Store-Kopie";
 "notifydiag.extension.decrypted" = "Vorhanden, entschlüsselt";
@@ -200,7 +204,7 @@
 "notifydiag.out.permissionOk" = "Nichts zu ändern: iOS lässt diesen Build Mitteilungen anzeigen.";
 "notifydiag.out.pushMissing" = "Dieser Build trägt kein Push-Entitlement, Apple stellt ihm also von vornherein keine Mitteilung zu. Das entscheidet das Zertifikat, mit dem er signiert wurde.";
 "notifydiag.out.pushOk" = "Für die Push-Umgebung %@ signiert.";
-"notifydiag.out.quiet" = "Eine vorläufige Berechtigung stellt still in die Mitteilungszentrale zu und nie auf den Sperrbildschirm. Erlaubst du sie richtig — aus einer zugestellten Mitteilung heraus oder in den iOS-Einstellungen — fällt das weg.";
+"notifydiag.out.quiet" = "Eine vorläufige Berechtigung stellt still in die Mitteilungszentrale zu und nie auf den Sperrbildschirm. Erlaubst du sie richtig, aus einer zugestellten Mitteilung heraus oder in den iOS-Einstellungen, fällt das weg.";
 "notifydiag.out.signDevelopment" = "Eine Entwicklungssignatur heißt, dass das Gerätetoken zu Apples Sandbox-Gateway gehört, während Facebooks Server an das Produktiv-Gateway senden. Die beiden treffen sich nie, es kommt also überhaupt keine Mitteilung an. Dafür braucht es ein Distributionszertifikat.";
 "notifydiag.out.signDistribution" = "Mit Distribution signiert, was Produktiv-Push verlangt.";
 "notifydiag.out.signUnsigned" = "Auf dieser Signatur wurde kein Push-Entitlement gefunden, Apple stellt diesem Build also nichts zu.";
@@ -258,6 +262,7 @@
 "row.confirmpost.title" = "Posten bestätigen";
 "row.confirmshare.desc" = "Fragt nach, bevor etwas geteilt wird.";
 "row.confirmshare.title" = "Teilen bestätigen";
+"row.customwordmark.title" = "Eigene Wortmarke";
 "row.disablehdr.desc" = "Zeigt Fotos und Videos im Standardbereich statt in extra hellem HDR.";
 "row.disablehdr.title" = "HDR deaktivieren";
 "row.downloadquality.desc" = "Qualität und Größe vor dem Speichern auswählen, wenn es mehr als eine gibt.";
@@ -377,6 +382,7 @@
 "row.welcome.title" = "Willkommensbildschirm anzeigen";
 
 
+"row.wordmarktext.title" = "Text der Wortmarke";
 "story.seen.detail" = "Sendet jetzt die Lesebestätigung für diese Story.";
 "story.seen.done" = "Als gesehen markiert";
 "story.seen.message" = "Lesebestätigung für diese Story jetzt senden?";
@@ -394,11 +400,10 @@
 "update.github" = "Von GitHub laden";
 "update.later" = "Später";
 "update.nochangelog" = "Für diese Version ist kein Changelog vorhanden.";
-"update.subtitle" = "Version %@ ist jetzt verfügbar.";
+"update.oncurrent" = "Du hast %@.";
 "update.telegram" = "Von Telegram laden";
 "update.title" = "Update verfügbar";
 "update.uptodate" = "Du hast die neueste Version.";
-"update.whatsnew" = "Neuigkeiten";
 "vp9.error.badArguments" = "Video oder Speicherort fehlte.";
 "vp9.error.cancelled" = "Konvertierung wurde abgebrochen.";
 "vp9.error.encoder" = "Dieses iPhone hat diese Encoder-Einstellungen nicht akzeptiert.";
@@ -415,13 +420,18 @@
 "vp9.error.write" = "Der Encoder hat ein Einzelbild abgelehnt.";
 
 
+"welcome.blurb" = "Der umfassendste Tweak für Privatsphäre und Komfort in der Facebook-App für iOS.";
 "welcome.calm.desc" = "Weniger Werbung und Vorschläge, ein tiefschwarzer Nachtmodus und ein neues App-Symbol: kleine Handgriffe, die nicht stören.";
 "welcome.calm.title" = "Eine ruhigere App";
 "welcome.confirm.desc" = "Eine kurze Rückfrage steht zwischen einem unbedachten Tippen und einem ungewollten „Gefällt mir“.";
 "welcome.confirm.title" = "Keine Fehltipper";
 "welcome.dontShow" = "Dieses Fenster nicht mehr anzeigen";
-"welcome.panel.desc" = "Alle Schalter liegen auf einer einzigen Seite, und jeder bleibt aus, bis du ihn selbst umlegst.";
+"welcome.notify.desc" = "Likes, Kommentare und Erwähnungen kommen mit ihrem eigenen Text an, auch bei einem Sideload.";
+"welcome.notify.title" = "Mitteilungen, die etwas sagen";
+"welcome.panel.desc" = "Alle Schalter liegen auf einer einzigen Seite. Die meisten sind schon an, also schalte aus, was du nicht willst.";
 "welcome.panel.title" = "Alles an einem Ort";
+"welcome.save.desc" = "Reels und Videos in der Qualität deiner Wahl, direkt in Fotos.";
+"welcome.save.title" = "Speichere, was du willst";
 "welcome.start" = "Los geht’s";
 "welcome.stories.desc" = "Öffne eine Story, ohne dass eine Lesebestätigung dein Gerät verlässt. Du sendest sie nur, wenn du es willst.";
 "welcome.stories.title" = "Ungesehen zuschauen";

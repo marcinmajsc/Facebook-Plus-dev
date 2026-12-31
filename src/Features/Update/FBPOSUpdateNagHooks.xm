@@ -10,13 +10,24 @@
 // Both roads are closed: the filters answer that this phone is not eligible,
 // and a screen that names itself as that module is taken away where it is
 // drawn, for a road the filters do not cover.
+//
+// The filters are refused by their own answer. Facebook's override table is
+// not a way in: the evaluator asks it only when its override map already holds
+// something, and nothing on a phone ever puts anything there.
+//
+// The filters only reach the screen a signed-in phone is shown. Facebook's
+// promotion coordinator is only ever built with a session, so the screen that
+// blocks the login itself is fetched without one and no filter is consulted;
+// closing it where it is drawn is the only road left. It has more than one
+// host, and a host that cannot name its module cannot be matched at all, so
+// every module seen is written to the log once.
 
 #import "FBPlus.h"
 #import "FBPPrefs.h"
 #import "FBPTrace.h"
 
 #import <UIKit/UIKit.h>
-#import <objc/message.h>
+#import <objc/runtime.h>
 
 static NSString *const kOSUpdateModule = @"com.bloks.www.qp.nxx.ios_os_update";
 
@@ -24,11 +35,27 @@ static NSString *const kOSUpdateModule = @"com.bloks.www.qp.nxx.ios_os_update";
 - (NSString *)analyticsModule;
 @end
 
-static BOOL FBPIsOSUpdateScreen(UIViewController *screen) {
-    if (![screen respondsToSelector:@selector(analyticsModule)]) return NO;
+static NSString *FBPScreenModule(UIViewController *screen) {
+    if (![screen respondsToSelector:@selector(analyticsModule)]) return nil;
     NSString *module = [(FBPBloksScreenProbe *)screen analyticsModule];
-    return [module isKindOfClass:NSString.class] &&
-           [module isEqualToString:kOSUpdateModule];
+    return [module isKindOfClass:NSString.class] && module.length ? module : nil;
+}
+
+/// The module names are the server's, not the app's, so the only way to learn
+/// the one a new screen carries is to read it off a phone that is showing it.
+/// One line per host and module, which is a few dozen lines in a long session.
+static void FBPNoteBloksScreen(UIViewController *screen, NSString *module) {
+    static NSMutableSet<NSString *> *seen;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ seen = [NSMutableSet set]; });
+
+    NSString *line = [NSString stringWithFormat:@"%@ · %@",
+                      NSStringFromClass(screen.class), module];
+    @synchronized (seen) {
+        if ([seen containsObject:line]) return;
+        [seen addObject:line];
+    }
+    FBPDiag(@"osnag", @"bloks screen: %@", line);
 }
 
 /// Facebook's own navigation stack is not a UINavigationController, so the one
@@ -63,68 +90,17 @@ static void FBPCloseOSUpdateScreen(UIViewController *screen) {
 /// YES where the screen was the nag and has been taken away, so the caller
 /// knows to leave Facebook's own work undone.
 static BOOL FBPCloseIfOSUpdate(UIViewController *screen) {
-    if (!FBPEnabled(FBPKeyNoOSUpdateNag) || !FBPIsOSUpdateScreen(screen)) return NO;
+    if (!FBPEnabled(FBPKeyNoOSUpdateNag)) return NO;
+    NSString *module = FBPScreenModule(screen);
+    if (!module) return NO;
+    if (![module isEqualToString:kOSUpdateModule]) {
+        FBPNoteBloksScreen(screen, module);
+        return NO;
+    }
     FBPTraceFire("update.osNag.screen.closed");
     FBPCloseOSUpdateScreen(screen);
     return YES;
 }
-
-/// Facebook asks its own override table about a filter before running it:
-/// 0 is no override, 1 always passes, 2 always fails. Read out of the table
-/// its own -overrideStringWithEnum: indexes.
-static const int kFilterAlwaysFail = 2;
-
-/// The keys of the two upgrade filters, asked of the filters themselves: the
-/// strings live in a table Facebook builds, not in the code, so naming them
-/// here would be writing down a guess.
-static NSSet<NSString *> *FBPOSUpgradeFilterKeys(void) {
-    static NSSet *keys;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        NSMutableSet *found = [NSMutableSet set];
-        for (NSString *name in @[ @"FBQuickPromotionFBOSUpgradeInterstitialFilter",
-                                  @"FBQuickPromotionFBOSUpgradeMegaphoneFilter" ]) {
-            Class filter = objc_getClass(name.UTF8String);
-            if (![filter respondsToSelector:@selector(filterTypeKey)]) continue;
-            id key = ((id (*)(id, SEL))objc_msgSend)(filter, @selector(filterTypeKey));
-            if ([key isKindOfClass:NSString.class]) [found addObject:key];
-        }
-        keys = found;
-    });
-    return keys;
-}
-
-static BOOL FBPIsOSUpgradeFilterKey(id key) {
-    return [key isKindOfClass:NSString.class] &&
-           [FBPOSUpgradeFilterKeys() containsObject:key];
-}
-
-// The override is asked for before the filter is, and a promotion carrying
-// the filter is refused without it running, on both the old path and the V2
-// one, so neither has to be the one in use.
-%group FBPOSUpdateNagOverrides
-
-%hook FBQuickPromotionFiltersHelper
-
-- (int)filterOverrideForFilterTypeKey:(id)key {
-    if (!FBPEnabled(FBPKeyNoOSUpdateNag) || !FBPIsOSUpgradeFilterKey(key)) return %orig;
-    FBPTraceFire("update.osNag.filterOverride.failed");
-    return kFilterAlwaysFail;
-}
-
-%end
-
-%hook QPContextualFilterHelperV2
-
-- (int)filterOverrideForFilterTypeKey:(id)key {
-    if (!FBPEnabled(FBPKeyNoOSUpdateNag) || !FBPIsOSUpgradeFilterKey(key)) return %orig;
-    FBPTraceFire("update.osNag.filterOverrideV2.failed");
-    return kFilterAlwaysFail;
-}
-
-%end
-
-%end // FBPOSUpdateNagOverrides
 
 %group FBPOSUpdateNagFilters
 
@@ -191,6 +167,61 @@ static BOOL FBPIsOSUpgradeFilterKey(id key) {
 
 %end
 
+// The other screen hosts that answer for their own module. Only the selectors
+// each class implements are taken: a hook on an inherited one would add a
+// method the class never had.
+
+%hook BKScreenViewController
+
+- (void)viewDidLoad {
+    %orig;
+    FBPCloseIfOSUpdate((UIViewController *)self);
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    if (FBPCloseIfOSUpdate((UIViewController *)self)) return;
+    %orig;
+}
+
+%end
+
+%hook BKCdsScreenViewController
+
+- (void)viewDidLoad {
+    %orig;
+    FBPCloseIfOSUpdate((UIViewController *)self);
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    if (FBPCloseIfOSUpdate((UIViewController *)self)) return;
+    %orig;
+}
+
+%end
+
+%hook FBQuickPromotionInterstitialViewController
+
+- (void)viewDidLoad {
+    %orig;
+    FBPCloseIfOSUpdate((UIViewController *)self);
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    if (FBPCloseIfOSUpdate((UIViewController *)self)) return;
+    %orig;
+}
+
+%end
+
+%hook BKGenericScreenQueryController
+
+- (void)viewDidAppear:(BOOL)animated {
+    if (FBPCloseIfOSUpdate((UIViewController *)self)) return;
+    %orig;
+}
+
+%end
+
 %end // FBPOSUpdateNagScreen
 
 void FBPInitOSUpdateNagHooks(void) {
@@ -205,22 +236,23 @@ void FBPInitOSUpdateNagHooks(void) {
         FBPLogOnce(@"os update nag: upgrade filters not found — promotion not refused");
     }
 
-    SEL override = @selector(filterOverrideForFilterTypeKey:);
-    Class helper = objc_getClass("FBQuickPromotionFiltersHelper");
-    Class helperV2 = objc_getClass("QPContextualFilterHelperV2");
-    if ([helper instancesRespondToSelector:override] &&
-        [helperV2 instancesRespondToSelector:override]) {
-        FBP_ONCE(gOSUpdateNagOverrides) { %init(FBPOSUpdateNagOverrides); }
-    } else {
-        FBPLogOnce(@"os update nag: filter override not found — filters still run");
+    NSArray<NSString *> *hosts = @[ @"FBBloksScreenQueryViewController",
+                                    @"FBBloksViewControllerImpl",
+                                    @"BKScreenViewController",
+                                    @"BKCdsScreenViewController",
+                                    @"FBQuickPromotionInterstitialViewController",
+                                    @"BKGenericScreenQueryController" ];
+    NSMutableArray<NSString *> *missing = [NSMutableArray array];
+    for (NSString *name in hosts) {
+        Class host = objc_getClass(name.UTF8String);
+        if (![host instancesRespondToSelector:@selector(analyticsModule)])
+            [missing addObject:name];
     }
-
-    Class screen = objc_getClass("FBBloksScreenQueryViewController");
-    Class plain = objc_getClass("FBBloksViewControllerImpl");
-    if ([screen instancesRespondToSelector:@selector(analyticsModule)] &&
-        [plain instancesRespondToSelector:@selector(analyticsModule)]) {
+    if (missing.count < hosts.count) {
         FBP_ONCE(gOSUpdateNagScreen) { %init(FBPOSUpdateNagScreen); }
-    } else {
-        FBPLogOnce(@"os update nag: bloks screen not found — screen not closed");
+    }
+    if (missing.count) {
+        FBPLogOnce(@"os update nag: no screen host for %@",
+                   [missing componentsJoinedByString:@", "]);
     }
 }
